@@ -1,8 +1,15 @@
 // Catalogo oficial de magias D&D 5e (Paladino e Druida) ate NIVEL 4 de magia.
-// Curadoria de conteudo real (PHB) para alimentar o modal de troca/escolha (Bloco 4/5).
-// Decisao validada com o Bruno: parar no nivel 4 de magia por enquanto; niveis 5-9
-// serao adicionados quando o personagem chegar la. Descricoes em PT-BR, concisas mas
-// fieis a regra. Campos ausentes ficam null (o modal lida com isso).
+// Curadoria de conteudo real (PHB + expansoes) para alimentar o modal de troca/escolha
+// (Bloco 4/5/6). Decisao validada com o Bruno: parar no nivel 4 de magia por enquanto
+// (cobre confortavelmente ate personagem nivel 8/Paladino e nivel 6/Druida - nenhuma
+// das duas classes libera magia de nivel 5 antes disso); niveis 5-9 serao adicionados
+// quando o personagem chegar la. Descricoes em PT-BR, concisas mas fieis a regra.
+// Campos ausentes ficam null (o modal lida com isso).
+//
+// Bloco 6: adicionadas magias de expansoes oficiais (Xanathar's Guide to Everything e
+// Tasha's Cauldron of Everything), ja que o Biorn (Leonino) e um personagem de conteudo
+// de expansao. As entradas de expansao trazem "(XGE)" ou "(TCE)" no fim da descricao
+// para deixar a origem visivel no modal.
 
 // ---------------------------------------------------------------------------
 // PALADINO — magias de nivel 1 a 4 (paladino nao tem truques)
@@ -51,6 +58,11 @@ const PALADINO = [
   { name: 'Guarda contra a Morte', level: 4, school: 'Abjuracao', casting_time: 'Acao', range: 'Toque', components: 'V, S', duration: '8 horas', description: 'A primeira vez que o alvo cairia a 0 PV, fica com 1 em vez disso; tambem concede vantagem contra efeitos de morte (Death Ward).' },
   { name: 'Localizar Criatura', level: 4, school: 'Adivinhacao', casting_time: 'Acao', range: 'Pessoal', components: 'V, S, M', duration: 'Concentracao, ate 1 hora', concentration: true, description: 'Sente a direcao de uma criatura conhecida a ate 300m, se ela estiver nesse alcance.' },
   { name: 'Marca Vacilante', level: 4, school: 'Evocacao', casting_time: 'Acao Bonus', range: 'Pessoal', components: 'V', duration: 'Concentracao, ate 1 minuto', concentration: true, save_dc: 'Sabedoria', description: 'No proximo acerto, +4d6 de dano Psiquico; se falhar em Sabedoria, o alvo tem desvantagem no proximo ataque (Staggering Smite).' },
+  // ---- Nivel 1 (expansao — lista expandida de Paladino, Tasha's Cauldron of Everything) ----
+  { name: 'Maldicao (Bane)', level: 1, school: 'Encantamento', casting_time: 'Acao', range: '9 metros', components: 'V, S, M', duration: 'Concentracao, ate 1 minuto', concentration: true, save_dc: 'Carisma', description: 'Ate 3 criaturas que falharem em Carisma subtraem 1d4 de suas jogadas de ataque e testes de resistencia enquanto durar. (TCE)' },
+  { name: 'Sono (Sleep)', level: 1, school: 'Encantamento', casting_time: 'Acao', range: '27 metros', components: 'V, S, M', duration: '1 minuto', description: 'Adormece magicamente criaturas na area (5d8 PV totais, comecando pela de menor PV atual); nao afeta mortos-vivos nem quem e imune a inconsciencia. (TCE)' },
+  // ---- Nivel 2 (expansao) ----
+  { name: 'Vinculo Protetor (Warding Bond)', level: 2, school: 'Abjuracao', casting_time: 'Acao', range: 'Toque', components: 'V, S, M', duration: '1 hora', description: 'O alvo tocado ganha +1 na CA e nas resistencias e resistencia a todo dano; voce sofre metade de qualquer dano infligido a ele enquanto durar. (TCE)' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -136,6 +148,28 @@ const DRUIDA = [
   { name: 'Moldar Pedra', level: 4, school: 'Transmutacao', casting_time: 'Acao', range: 'Toque', components: 'V, S, M', duration: 'Instantanea', description: 'Molda um objeto de pedra de ate 1,5m na forma que desejar (porta, arma tosca, passagem).' },
   { name: 'Pele Petrea (Stoneskin)', level: 4, school: 'Abjuracao', casting_time: 'Acao', range: 'Toque', components: 'V, S, M', duration: 'Concentracao, ate 1 hora', concentration: true, description: 'A criatura tocada ganha resistencia a dano Concussao, Cortante e Perfurante nao-magico por 1 hora.' },
   { name: 'Muralha de Fogo', level: 4, school: 'Evocacao', casting_time: 'Acao', range: '36 metros', components: 'V, S, M', duration: 'Concentracao, ate 1 minuto', concentration: true, save_dc: 'Destreza', description: 'Cria uma parede de fogo de ate 18m: 5d8 de Fogo (metade em Destreza) a quem entrar ou terminar perto do lado quente.' },
+  // ---- Truques (expansao — Xanathar's Guide to Everything) ----
+  { name: 'Mordida Primal (Primal Savagery)', level: 0, school: 'Transmutacao', casting_time: 'Acao', range: 'Pessoal', components: 'S', duration: 'Instantanea', save_dc: 'Ataque corpo a corpo', description: 'Seus dentes/unhas viram presas magicas por um instante: ataque corpo a corpo por 1d10 de Acido. Escala com o nivel. (XGE)' },
+  { name: 'Moldar Terra (Mold Earth)', level: 0, school: 'Transmutacao', casting_time: 'Acao', range: '9 metros', components: 'S', duration: 'Instantanea', description: 'Escava, nivela ou modela um cubo de 1,5m de terra ou pedra nao-magica; pode criar cobertura rasteira ou terreno dificil. (XGE)' },
+  { name: 'Mordida do Gelo (Frostbite)', level: 0, school: 'Evocacao', casting_time: 'Acao', range: '18 metros', components: 'V, S', duration: 'Instantanea', save_dc: 'Constituicao', description: 'Uma criatura faz teste de Constituicao ou sofre 1d6 de Frio e tem desvantagem no proximo ataque com arma. Escala com o nivel. (XGE)' },
+  { name: 'Estalo Trovejante (Thunderclap)', level: 0, school: 'Evocacao', casting_time: 'Acao', range: 'Pessoal (raio 1,5m)', components: 'S', duration: 'Instantanea', save_dc: 'Constituicao', description: 'Criaturas a 1,5m falham em Constituicao ou sofrem 1d6 Sonoro; produz um estampido audivel a 30m. Escala com o nivel. (XGE)' },
+  // ---- Nivel 1 (expansao) ----
+  { name: 'Vinculo Bestial (Beast Bond)', level: 1, school: 'Adivinhacao', casting_time: 'Acao Bonus', range: '9 metros', components: 'V, S, M', duration: 'Concentracao, ate 10 minutos', concentration: true, description: 'Cria um vinculo telepatico com uma besta amistosa/enfeiticada em 9m; ela ganha vantagem para atacar quem esteja a 1,5m de voce. (XGE)' },
+  { name: 'Armadilha (Snare)', level: 1, school: 'Abjuracao', casting_time: '1 minuto', range: 'Toque', components: 'V, S, M', duration: 'Ate ser acionada', ritual: true, save_dc: 'Destreza', description: 'Arma uma armadilha magica escondida; a primeira criatura media ou menor que passar por perto faz Destreza ou fica suspensa no ar. (XGE)' },
+  // ---- Nivel 2 (expansao) ----
+  { name: 'Espirito de Cura (Healing Spirit)', level: 2, school: 'Conjuracao', casting_time: 'Acao Bonus', range: '18 metros', components: 'V, S, M', duration: 'Concentracao, ate 1 minuto', concentration: true, description: 'Um espirito etereo ocupa um espaco de 1,5m; quem entrar nele (uma vez por turno) recupera 1d6 PV, ate um limite de usos igual ao seu mod de conjuracao. (XGE)' },
+  { name: 'Garra de Terra de Maximilian', level: 2, school: 'Transmutacao', casting_time: 'Acao', range: '18 metros', components: 'V, S, M', duration: 'Concentracao, ate 1 minuto', concentration: true, save_dc: 'Forca', description: 'Uma mao de terra e pedra emerge do chao: 2d6 de Concussao e agarra o alvo (teste de Forca) se falhar. (XGE)' },
+  { name: 'Prender ao Solo (Earthbind)', level: 2, school: 'Transmutacao', casting_time: 'Acao', range: '90 metros', components: 'V, S', duration: 'Concentracao, ate 1 minuto', concentration: true, save_dc: 'Forca', description: 'Uma criatura que falhar em Forca cai no chao (se estiver voando) e nao consegue se mover mais do que rastejando enquanto durar. (XGE)' },
+  { name: 'Sopro de Dragao (Dragon\'s Breath)', level: 2, school: 'Transmutacao', casting_time: 'Acao Bonus', range: 'Toque', components: 'V, S, M', duration: 'Concentracao, ate 1 minuto', concentration: true, save_dc: 'Destreza', description: 'A criatura tocada ganha a capacidade de expelir um sopro (cone de 4,5m) por 3d6 de dano elemental a sua escolha (metade em Destreza), uma vez por turno. (XGE)' },
+  { name: 'Vento Protetor (Warding Wind)', level: 2, school: 'Evocacao', casting_time: 'Acao', range: 'Pessoal (raio 3m)', components: 'V', duration: 'Concentracao, ate 10 minutos', concentration: true, description: 'Um vento forte ao seu redor apaga chamas pequenas, dispersa gases, dificulta ouvir e ataques a distancia contra voce tem desvantagem. (XGE)' },
+  // ---- Nivel 3 (expansao) ----
+  { name: 'Terra em Erupcao (Erupting Earth)', level: 3, school: 'Transmutacao', casting_time: 'Acao', range: '36 metros', components: 'V, S, M', duration: 'Instantanea', save_dc: 'Destreza', description: 'Um cubo de 6m de terra explode em estilhacos: 3d12 de Concussao (metade em Destreza) e a area vira terreno dificil. (XGE)' },
+  { name: 'Transferencia de Vida (Life Transference)', level: 3, school: 'Necromancia', casting_time: 'Acao', range: '9 metros', components: 'V, S', duration: 'Instantanea', description: 'Voce sofre 4d8 de dano Necrotico (nao pode ser reduzido) e uma criatura a distancia recupera esses PV. (TCE)' },
+  { name: 'Onda de Mare (Tidal Wave)', level: 3, school: 'Conjuracao', casting_time: 'Acao', range: '18 metros', components: 'V, S, M', duration: 'Instantanea', save_dc: 'Destreza', description: 'Uma onda de agua de 9m atinge a area: 4d8 de Concussao (metade em Destreza) e apaga chamas abertas, deixando o alvo encharcado. (TCE)' },
+  // ---- Nivel 4 (expansao) ----
+  { name: 'Encanto de Monstro (Charm Monster)', level: 4, school: 'Encantamento', casting_time: 'Acao', range: '9 metros', components: 'V, S', duration: '1 hora', save_dc: 'Sabedoria', description: 'Uma criatura que falhar em Sabedoria fica enfeiticada por voce por 1 hora ou ate voce/aliados causarem dano nela. (XGE)' },
+  { name: 'Guardiao da Natureza (Guardian of Nature)', level: 4, school: 'Transmutacao', casting_time: 'Acao Bonus', range: 'Pessoal', components: 'V', duration: 'Concentracao, ate 1 minuto', concentration: true, description: 'Voce assume uma forma Protetora (deslocamento +3m, vantagem em Forca/Destreza, dano de arma extra) ou Feerica (deslocamento +3m, ataques nao-magicos sofrem desvantagem contra voce, +1d6 magico) por 1 minuto. (XGE)' },
+  { name: 'Esfera Aquosa (Watery Sphere)', level: 4, school: 'Conjuracao', casting_time: 'Acao', range: '27 metros', components: 'V, S, M', duration: 'Concentracao, ate 1 minuto', concentration: true, save_dc: 'Forca', description: 'Cria uma esfera de agua de 3m de diametro; criaturas na area ficam presas e sao empurradas junto quando voce a move 9m/turno (teste de Forca para escapar). (TCE)' },
 ];
 
 // Achata em uma lista unica marcando a classe.

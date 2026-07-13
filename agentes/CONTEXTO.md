@@ -237,3 +237,15 @@ Nenhuma. Projeto standalone, sem dependência de outros projetos/serviços.
   completa em modal, e anotações de sessão viraram drawer (ícone 📓).
   Veredito: **Aprovado** (sem ressalvas bloqueantes; contraste confirmado
   por cálculo, recomendado check visual humano).
+- **2026-07-13** (bloco 6, direto): Bruno ia subir o Biorn para nível 4 e
+  pediu para garantir o fluxo de level-up até nível 5 e incluir magias de
+  expansão no catálogo (Biorn é Leonino, raça de expansão). Verificado que o
+  gate de nível já era seguro por construção (`POST /levelup` só aceita
+  `target = c.level + 1`, e o nível de magia acessível no modal vem de
+  `spellSlots` reais do personagem) — nenhuma mudança de código necessária
+  aí. Adicionadas 20 magias oficiais de expansão (XGE/TCE) em
+  `spell_catalog_data.js`: 3 para Paladino (Maldição, Sono, Vínculo
+  Protetor) e 17 para Druida (truques + níveis 1-4), com "(XGE)"/"(TCE)" no
+  fim da descrição para ficar visível no modal. Inseridas de forma aditiva
+  direto no `dnd.db` (`INSERT OR IGNORE` por `klass,name`) em vez de rodar
+  `npm run seed`, para não resetar o progresso real dos personagens.
