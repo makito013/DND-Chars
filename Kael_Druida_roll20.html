@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Mato Verde · Druida</title>
+<style>
+@page { size: A4 portrait; margin: 7mm; }
+*{ box-sizing:border-box; margin:0; padding:0;
+   -webkit-print-color-adjust:exact!important;
+   print-color-adjust:exact!important; }
+:root{
+  --ac:#14532D; --ac2:#166534; --acl:#BBF7D0;
+  --pg:#EAE8D8; --wh:#FAFFF7;
+  --brd:#B8C4B0; --brd2:#7A9E7A;
+  --txt:#0f1a10; --mut:#4a5c3a;
+}
+body{ font-family:'Palatino Linotype','Book Antiqua','Georgia',serif;
+      background:#8a9e88; color:var(--txt); font-size:8.5pt; line-height:1.3; }
+
+.pg{ width:196mm; min-height:282mm; background:var(--pg);
+     margin:4mm auto; padding:0; page-break-after:always; }
+
+.topo{ background:var(--ac); color:var(--acl); padding:5px 9px 4px;
+       border-bottom:2.5px solid var(--acl); }
+.tn{ font-size:20pt; font-weight:bold; font-style:italic;
+     text-transform:uppercase; letter-spacing:1px; line-height:1; }
+.ts{ font-size:7.5pt; color:#86efac; }
+
+.meta{ display:grid; grid-template-columns:repeat(6,1fr);
+       background:var(--wh); border-bottom:2px solid var(--brd2); }
+.mc{ padding:2px 5px; border-right:1px solid var(--brd); text-align:center; }
+.mc:last-child{ border-right:none; }
+.ml{ display:block; font-size:5pt; text-transform:uppercase;
+     letter-spacing:.7px; color:var(--mut); font-family:sans-serif; }
+.mv{ display:block; font-size:8.5pt; font-weight:bold; }
+
+.corpo{ display:grid; grid-template-columns:142px 1fr 182px;
+        padding:5px 6px; align-items:start; }
+
+/* COL ESQ */
+.col-esq{ padding-right:6px; border-right:1.5px solid var(--brd2); }
+
+.shields{ display:flex; flex-direction:column; gap:4px; margin-bottom:6px; }
+.sw{ display:flex; flex-direction:column; align-items:center; }
+.sb-box{ width:130px; border:2px solid var(--ac2); border-radius:5px 5px 0 0;
+         border-bottom:none; background:var(--wh); text-align:center; padding:2px 4px 5px; }
+.sb-box.d{ background:#F0FFF4; border-color:var(--ac); }
+.sb-tip{ width:0; height:0; border-left:65px solid transparent;
+         border-right:65px solid transparent; border-top:13px solid var(--ac2); position:relative; }
+.sb-tip::after{ content:''; position:absolute; top:-14px; left:-63px;
+                border-left:63px solid transparent; border-right:63px solid transparent;
+                border-top:11px solid var(--wh); }
+.sb-tip.d{ border-top-color:var(--ac); }
+.sb-tip.d::after{ border-top-color:#F0FFF4; }
+.sn{ font-size:6pt; text-transform:uppercase; letter-spacing:.5px;
+     color:var(--mut); font-family:sans-serif; font-weight:bold; display:block; }
+.sm{ font-size:19pt; font-weight:bold; display:block; line-height:1; }
+.sb-box.d .sm{ color:var(--ac); }
+.ss{ display:inline-block; font-size:8pt; font-weight:bold;
+     border:1.5px solid var(--brd2); border-radius:10px; padding:0 9px;
+     background:var(--pg); margin-top:1px; }
+
+.ip{ display:flex; gap:4px; margin-bottom:6px; }
+.ipb{ flex:1; border:1.5px solid var(--brd); border-radius:4px;
+      background:var(--wh); text-align:center; padding:2px 3px; }
+.ipv{ font-size:12pt; font-weight:bold; display:block; line-height:1.1; }
+.ipl{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+      color:var(--mut); font-family:sans-serif; display:block; }
+
+.fs-box{ margin-bottom:5px; border:1.5px solid var(--ac2);
+         border-radius:4px; background:var(--wh); overflow:hidden; }
+.fs-h{ background:var(--ac); color:var(--acl); font-size:5.5pt;
+       text-transform:uppercase; letter-spacing:.8px; font-family:sans-serif;
+       font-weight:bold; text-align:center; padding:2px 4px; }
+.fs-b{ padding:3px 5px; text-align:center; }
+.fs-usos{ display:flex; justify-content:center; gap:16px; margin-top:3px; }
+.fs-uso{ width:26px; height:26px; border-radius:50%; border:2px solid var(--ac2);
+         display:flex; align-items:center; justify-content:center;
+         font-size:10pt; background:var(--wh); color:var(--ac); }
+
+.sec{ margin-bottom:5px; border:1.5px solid var(--brd);
+      border-radius:4px; background:var(--wh); overflow:hidden; }
+.sh{ background:var(--ac); color:var(--acl); font-size:5.5pt;
+     text-transform:uppercase; letter-spacing:.9px; font-family:sans-serif;
+     font-weight:bold; text-align:center; padding:2px 4px; }
+.sb{ padding:3px 5px; }
+
+.cl{ list-style:none; }
+.cl li{ display:flex; align-items:center; gap:3px;
+        padding:1.5px 0; border-bottom:1px solid rgba(140,170,130,.2); font-size:7.5pt; }
+.cl li:last-child{ border-bottom:none; }
+.dot{ width:8px; height:8px; border-radius:50%; border:1.5px solid var(--brd2); flex-shrink:0; }
+.dot.on{ background:var(--ac); border-color:var(--ac); }
+.cn{ flex:1; }
+.cv{ font-weight:bold; min-width:22px; text-align:right; color:var(--ac); }
+.cv.n{ color:var(--txt); }
+
+.pr{ display:flex; justify-content:space-between; align-items:center;
+     padding:2px 0; border-bottom:1px dotted var(--brd); font-size:7.5pt; }
+.pr:last-child{ border-bottom:none; }
+
+/* COL CENTRO */
+.col-cen{ padding:0 6px; }
+
+.ds{ display:block; margin:4px 0 3px; background:var(--ac); color:var(--acl);
+     font-size:5.5pt; text-transform:uppercase; letter-spacing:.9px;
+     font-family:sans-serif; font-weight:bold; text-align:center;
+     padding:2px 4px; border-radius:3px; }
+
+.ctop{ display:flex; gap:4px; margin-bottom:4px; align-items:stretch; }
+.cs{ border:2px solid var(--brd2); border-radius:4px; background:var(--wh);
+     text-align:center; padding:3px 5px; display:flex; flex-direction:column; justify-content:center; }
+.cs.ca{ border-color:#1e3a5f; background:#eaf0ff; }
+.cs.vel{ border-color:#7c5c00; background:#fff8e0; }
+.cs .v{ font-size:15pt; font-weight:bold; display:block; line-height:1.1; }
+.cs .l{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+        color:var(--mut); font-family:sans-serif; display:block; }
+.hp-max{ flex:1; border:2px solid var(--ac2); border-radius:4px;
+         background:#F0FFF4; text-align:center; padding:3px 5px;
+         display:flex; flex-direction:column; justify-content:center; }
+.hp-max .l{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+            color:var(--mut); font-family:sans-serif; display:block; }
+.hp-max .v{ font-size:15pt; font-weight:bold; color:var(--ac); display:block; line-height:1.1; }
+
+.hp2{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:4px; }
+.hpb{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh); padding:3px 5px; }
+.hpb label{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+            color:var(--mut); font-family:sans-serif; display:block; margin-bottom:2px; }
+.hpb input{ display:block; width:100%; height:20px; border:none;
+            border-bottom:1.5px solid var(--brd); background:transparent;
+            font-size:12pt; text-align:center; font-family:inherit; }
+
+.hdd{ display:grid; grid-template-columns:1fr 1.5fr; gap:4px; margin-bottom:4px; }
+.hdb{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh); padding:3px 5px; }
+.hdb label{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+            color:var(--mut); font-family:sans-serif; display:block; margin-bottom:2px; }
+.hdv{ font-size:12pt; font-weight:bold; text-align:center; display:block; }
+.dsr{ display:flex; gap:3px; align-items:center; margin-top:3px; }
+.dst{ font-size:5pt; text-transform:uppercase; color:var(--mut);
+      font-family:sans-serif; min-width:44px; }
+.dc{ width:9px; height:9px; border-radius:50%; border:1.5px solid var(--brd2); display:inline-block; }
+
+.atb{ width:100%; border-collapse:collapse; font-size:7.5pt; margin-bottom:3px; }
+.atb th{ background:var(--ac); color:var(--acl); padding:2px 4px;
+         text-align:left; font-size:5.5pt; text-transform:uppercase;
+         letter-spacing:.5px; font-family:sans-serif; }
+.atb td{ padding:2px 4px; border-bottom:1px solid rgba(140,170,130,.3); }
+.atb tr:nth-child(even) td{ background:rgba(234,232,216,.6); }
+.atb input{ display:block; width:100%; border:none;
+            border-bottom:1px solid var(--brd); background:transparent;
+            font-family:inherit; font-size:7.5pt; height:13px; }
+
+.equip{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh);
+        padding:3px 6px; margin-bottom:4px; font-size:7.5pt; line-height:1.45; }
+.equip p{ margin-bottom:1.5px; }
+
+.coins{ display:grid; grid-template-columns:repeat(5,1fr); gap:3px; }
+.coinb{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh);
+        text-align:center; padding:2px; }
+.coint{ font-size:5.5pt; text-transform:uppercase; font-family:sans-serif;
+        font-weight:bold; color:var(--mut); display:block; }
+.coinbl{ display:block; border-bottom:1.5px solid var(--brd); height:16px; width:28px; margin:2px auto; }
+
+/* COL DIR */
+.col-dir{ padding-left:6px; border-left:1.5px solid var(--brd2); }
+
+.skills2{ columns:2; column-gap:5px; }
+.ski{ display:flex; align-items:center; gap:2px; break-inside:avoid;
+      padding:1px 0; border-bottom:1px solid rgba(140,170,130,.2); font-size:7pt; }
+.ski:last-child{ border-bottom:none; }
+.sk-n{ flex:1; line-height:1.2; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:0; }
+.sk-v{ font-weight:bold; min-width:18px; text-align:right; color:var(--ac); font-size:7pt; }
+.sk-v.n{ color:var(--txt); }
+
+.tb{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh);
+     margin-bottom:4px; overflow:hidden; }
+.th{ background:var(--ac); color:var(--acl); font-size:5.5pt;
+     text-transform:uppercase; letter-spacing:.8px; font-family:sans-serif;
+     font-weight:bold; padding:2px 5px; }
+.td{ padding:3px 5px; font-size:7.5pt; line-height:1.4; }
+.td p{ margin-bottom:2px; }
+
+/* PÁGINA 2 */
+.p2{ padding:5px 6px; }
+.p2g{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+
+.fi{ padding:3px 5px; border-bottom:1px solid rgba(140,170,130,.25);
+     font-size:7.5pt; line-height:1.4; }
+.fi:last-child{ border-bottom:none; }
+.fn{ font-weight:bold; color:var(--ac); display:block; font-size:7pt; margin-bottom:1px; }
+
+.mi-row{ display:flex; gap:6px; margin-bottom:5px; }
+.mib{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh);
+      text-align:center; padding:3px 6px; flex:1; }
+.miv{ font-size:13pt; font-weight:bold; display:block; line-height:1.2; }
+.mil{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+      color:var(--mut); font-family:sans-serif; display:block; }
+
+.slots{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-bottom:5px; }
+.slb{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh);
+      text-align:center; padding:2px; }
+.slb.off{ opacity:.35; }
+.slnv{ font-size:5pt; text-transform:uppercase; color:var(--mut); font-family:sans-serif; display:block; }
+.slqt{ font-size:11pt; font-weight:bold; display:block; line-height:1.2; }
+.sldots{ display:flex; gap:2px; justify-content:center; margin-top:2px; flex-wrap:wrap; }
+.sdot{ width:8px; height:8px; border-radius:50%; border:1.5px solid var(--ac2); display:inline-block; }
+
+.spsec{ margin-bottom:5px; }
+.spnv{ font-size:6.5pt; text-transform:uppercase; letter-spacing:.7px;
+       color:var(--wh); background:var(--ac); font-family:sans-serif;
+       font-weight:bold; padding:2px 5px; border-radius:3px 3px 0 0; display:block; }
+.spt{ width:100%; border-collapse:collapse; font-size:7.5pt; }
+.spt th{ background:var(--ac2); color:#bbf7d0; padding:2px 4px;
+         font-size:5.5pt; text-transform:uppercase; letter-spacing:.4px; font-family:sans-serif; }
+.spt td{ padding:2px 4px; border-bottom:1px solid rgba(140,170,130,.3); vertical-align:top; }
+.spt tr:nth-child(even) td{ background:rgba(234,232,216,.5); }
+.cc{ display:inline-block; font-size:5pt; border:1px solid var(--ac2);
+     color:var(--ac2); border-radius:2px; padding:0 2px; font-family:sans-serif; }
+.chksq{ width:10px; height:10px; border:1.5px solid var(--brd);
+        border-radius:2px; display:inline-block; vertical-align:middle; }
+.chkd{ width:10px; height:10px; border:1.5px solid var(--ac);
+       border-radius:2px; display:inline-block; vertical-align:middle;
+       background:var(--ac); color:var(--acl); font-size:8pt; line-height:9px;
+       text-align:center; font-weight:bold; }
+.prep{ background:rgba(20,83,45,.07); }
+
+.ftab{ width:100%; border-collapse:collapse; font-size:7.5pt; margin-bottom:5px; }
+.ftab th{ background:var(--ac); color:var(--acl); padding:2px 4px;
+          font-size:5.5pt; text-transform:uppercase; font-family:sans-serif; }
+.ftab td{ padding:2.5px 4px; border-bottom:1px solid rgba(140,170,130,.3); vertical-align:top; }
+.ftab tr:nth-child(even) td{ background:rgba(234,232,216,.45); }
+
+@media print{
+  :root{ --pg:white; --wh:white; }
+  body{ background:white!important; }
+  .pg{ margin:0!important; width:100%!important; background:white!important; }
+  .noprint{ display:none!important; }
+  input{ border:none!important; border-bottom:1px solid #888!important; }
+}
+.btnp{ position:fixed; bottom:12px; right:12px; background:var(--ac); color:var(--acl);
+       border:2px solid var(--acl); padding:7px 16px; font-size:10pt;
+       border-radius:6px; cursor:pointer; font-family:inherit; font-weight:bold; z-index:999; }
+</style>
+</head>
+<body>
+<button class="btnp noprint" onclick="window.print()">🖨 Imprimir</button>
+
+<!-- ═══════════ PÁGINA 1 ═══════════ -->
+<div class="pg">
+  <div class="topo">
+    <div class="tn">Mato Verde</div>
+    <div class="ts">Humano Variante · Druida · Círculo da Lua · Nível 3</div>
+  </div>
+  <div class="meta">
+    <div class="mc"><span class="ml">Classe &amp; Nível</span><span class="mv">Druida 3</span></div>
+    <div class="mc"><span class="ml">Antecedente</span><span class="mv">Guard. do Pântano</span></div>
+    <div class="mc"><span class="ml">Jogador</span><span class="mv"></span></div>
+    <div class="mc"><span class="ml">Raça</span><span class="mv">Humano Variante</span></div>
+    <div class="mc"><span class="ml">Alinhamento</span><span class="mv">Neutro</span></div>
+    <div class="mc"><span class="ml">Experiência</span><span class="mv">900 XP</span></div>
+  </div>
+
+  <div class="corpo">
+
+    <!-- ESQ: escudos + forma selvagem + salvaguardas -->
+    <div class="col-esq">
+      <div class="shields">
+        <div class="sw"><div class="sb-box"><span class="sn">Força</span><span class="sm">−1</span><span class="ss">8</span></div><div class="sb-tip"></div></div>
+        <div class="sw"><div class="sb-box d"><span class="sn">Destreza</span><span class="sm">+3</span><span class="ss">16</span></div><div class="sb-tip d"></div></div>
+        <div class="sw"><div class="sb-box"><span class="sn">Constituição</span><span class="sm">+2</span><span class="ss">14</span></div><div class="sb-tip"></div></div>
+        <div class="sw"><div class="sb-box"><span class="sn">Inteligência</span><span class="sm">+0</span><span class="ss">10</span></div><div class="sb-tip"></div></div>
+        <div class="sw"><div class="sb-box d"><span class="sn">Sabedoria</span><span class="sm">+3</span><span class="ss">16</span></div><div class="sb-tip d"></div></div>
+        <div class="sw"><div class="sb-box"><span class="sn">Carisma</span><span class="sm">+0</span><span class="ss">10</span></div><div class="sb-tip"></div></div>
+      </div>
+
+      <div class="ip">
+        <div class="ipb"><span class="ipv">☐</span><span class="ipl">Inspiração</span></div>
+        <div class="ipb"><span class="ipv">+2</span><span class="ipl">Bônus Prof.</span></div>
+      </div>
+
+      <div class="fs-box">
+        <div class="fs-h">Forma Selvagem · 2 usos/desc. curto</div>
+        <div class="fs-b">
+          <p style="font-size:6pt;color:var(--mut);font-family:sans-serif">AB · ND ≤ 1 · sem voo / natação</p>
+          <div class="fs-usos"><div class="fs-uso">○</div><div class="fs-uso">○</div></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">Salvaguardas</div>
+        <div class="sb">
+          <ul class="cl">
+            <li><span class="dot"></span><span class="cn">Força</span><span class="cv n">−1</span></li>
+            <li><span class="dot"></span><span class="cn">Destreza</span><span class="cv n">+2</span></li>
+            <li><span class="dot"></span><span class="cn">Constituição</span><span class="cv n">+2</span></li>
+            <li><span class="dot on"></span><span class="cn"><b>Inteligência</b></span><span class="cv">+2</span></li>
+            <li><span class="dot on"></span><span class="cn"><b>Sabedoria</b></span><span class="cv">+5</span></li>
+            <li><span class="dot"></span><span class="cn">Carisma</span><span class="cv n">+0</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">Percepção Passiva</div>
+        <div class="sb">
+          <div class="pr"><span>Percepção</span><b>15</b></div>
+          <div class="pr"><span>Investigação</span><b>10</b></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">Proficiências e Idiomas</div>
+        <div class="sb" style="font-size:7pt;line-height:1.55">
+          <b>Arm.:</b> Leves, Médias (não-metálicas), Escudos<br>
+          <b>Armas:</b> Simples, Cimitarras, Foices, Bordões<br>
+          <b>Idiomas:</b> Comum, Druídico (secreto), Silvestre<br>
+          <b>Magia:</b> Sabedoria · CD 13 · Bônus +5
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTRO: combate + ataques + equipamento -->
+    <div class="col-cen">
+
+      <div class="ctop">
+        <div class="cs ca"><span class="l">Classe de Armadura</span><span class="v">14</span><span style="font-size:5.5pt;color:#1e3a5f;font-family:sans-serif">Couro + Des</span></div>
+        <div class="cs"><span class="l">Iniciativa</span><span class="v">+3</span></div>
+        <div class="cs vel"><span class="l">Deslocamento</span><span class="v">9m</span></div>
+        <div class="hp-max"><span class="l">PV Máximos</span><span class="v">24</span></div>
+      </div>
+
+      <div class="hp2">
+        <div class="hpb"><label>Pontos de Vida Atuais</label><input type="text"></div>
+        <div class="hpb"><label>PV Temporários</label><input type="text"></div>
+      </div>
+
+      <div class="hdd">
+        <div class="hdb">
+          <label>Dados de Vida</label>
+          <span class="hdv">3 × d8</span>
+          <span style="font-size:5.5pt;color:var(--mut);font-family:sans-serif;text-align:center;display:block">Usados: ___ / 3</span>
+        </div>
+        <div class="hdb">
+          <label>Testes de Morte</label>
+          <div class="dsr"><span class="dst">Sucessos</span><span class="dc"></span><span class="dc"></span><span class="dc"></span></div>
+          <div class="dsr"><span class="dst">Falhas</span><span class="dc"></span><span class="dc"></span><span class="dc"></span></div>
+        </div>
+      </div>
+
+      <span class="ds">Ataques e Conjuração</span>
+      <table class="atb" style="margin-bottom:3px">
+        <thead><tr><th style="width:44%">Nome</th><th style="width:20%">Bônus Atq.</th><th>Dano / Tipo</th></tr></thead>
+        <tbody>
+          <tr><td><b>Besta Leve</b></td><td>+5</td><td>1d8 + 3 · Perfurante</td></tr>
+          <tr><td><b>Bordão</b> (1 mão / 2 mãos)</td><td>+2</td><td>1d6 / 1d8 · Concussão</td></tr>
+          <tr><td>Produzir Chamas (truque)</td><td>+5</td><td>1d8 · Fogo · 18m</td></tr>
+          <tr><td><b>Passo Nebuloso</b> (AB · 1×/dia grátis)</td><td>—</td><td>Teleporte até 9m · Nível 2</td></tr>
+          <tr><td><input type="text" placeholder="—"></td><td><input type="text"></td><td><input type="text"></td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:6pt;color:var(--mut);margin-bottom:4px;font-family:sans-serif">Bordão = Foco Druídico. Em Forma Selvagem, use os ataques do animal.</p>
+
+      <span class="ds">Equipamento</span>
+      <div class="equip">
+        <p><b>Armadura de Couro</b> — CA 11 + Des · ajustada à criança</p>
+        <p><b>Besta Leve</b> — 1d8+3 Perfurante · Alcance 24m/96m · 20 estacas</p>
+        <p><b>Bordão (Cajado)</b> — Versátil 1d6/1d8 Concussão · Foco Druídico</p>
+        <p><b>Armadilha de Caça</b> — 1d4 dano · preso até FOR CD 13</p>
+        <p><b>Kit de Curandeiro</b> — 10 usos · estabiliza sem magia</p>
+        <p><b>Rações de Viagem</b> — 4 dias · Saco de Dormir</p>
+      </div>
+
+      <div class="coins">
+        <div class="coinb"><span class="coint">PC</span><span class="coinbl"></span></div>
+        <div class="coinb"><span class="coint">PP</span><span class="coinbl"></span></div>
+        <div class="coinb"><span class="coint">PE</span><span class="coinbl"></span></div>
+        <div class="coinb"><span class="coint" style="color:#9a6800">PO</span><span style="font-size:9pt;font-weight:bold;display:block;text-align:center">0</span></div>
+        <div class="coinb"><span class="coint">PL</span><span class="coinbl"></span></div>
+      </div>
+
+    </div>
+
+    <!-- DIR: perícias (2 col) + personalidade -->
+    <div class="col-dir">
+
+      <div class="sec" style="margin-bottom:5px">
+        <div class="sh">Perícias</div>
+        <div class="sb">
+          <div class="skills2">
+            <div class="ski"><span class="dot"></span><span class="sk-n">Acrobacia (Des)</span><span class="sk-v n">+3</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Arcanismo (Int)</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Atletismo (For)</span><span class="sk-v n">−1</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Atuação (Car)</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Enganação (Car)</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Furtividade (Des)</span><span class="sk-v n">+3</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">História (Int)</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Intimidação (Car)</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Intuição (Sab)</span><span class="sk-v n">+3</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Investigação (Int)</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot on"></span><span class="sk-n"><b>Lidar c/ Animais</b></span><span class="sk-v">+5</span></div>
+            <div class="ski"><span class="dot on"></span><span class="sk-n"><b>Medicina (Sab)</b></span><span class="sk-v">+5</span></div>
+            <div class="ski"><span class="dot on"></span><span class="sk-n"><b>Natureza (Int)</b></span><span class="sk-v">+2</span></div>
+            <div class="ski"><span class="dot on"></span><span class="sk-n"><b>Percepção (Sab)</b></span><span class="sk-v">+5</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Persuasão (Car)</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Prestidigitação</span><span class="sk-v n">+3</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Religião (Int)</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot on"></span><span class="sk-n"><b>Sobrevivência (Sab)</b></span><span class="sk-v">+5</span></div>
+          </div>
+          <p style="font-size:5.5pt;color:var(--mut);margin-top:3px;font-family:sans-serif">● com proficiência (+2)</p>
+        </div>
+      </div>
+
+      <div class="tb">
+        <div class="th">Aparência</div>
+        <div class="td">
+          <p><b>Altura:</b> 1,38 m &nbsp;·&nbsp; <b>Peso:</b> 32 kg &nbsp;·&nbsp; <b>Idade:</b> 10 anos</p>
+          <p>Pequeno e esguio para 10 anos, pele clara manchada de lama seca. Os cabelos têm raízes e galhos reais entrelaçados aos fios — coloração verde-clara, lisos, com mechas caindo sobre o rosto como mato selvagem.</p>
+          <p>Veste trapos de capa nobre manchada de barro e partes de armaduras de aventureiros caídos. Braçadeira de cota de malha rasgada na perna, cinto de cânhamo com dentes de crocodilo. Empunha um cajado de raiz de mangue negra e retorcida que pulsa com a seiva da floresta.</p>
+        </div>
+      </div>
+      <div class="tb">
+        <div class="th">Traços de Personalidade</div>
+        <div class="td">
+          <p>Age de forma brutal para o "bem maior". Aceita que um mal menor é necessário às vezes.</p>
+          <p>Fala de vida e morte com naturalidade de criança, o que frequentemente assusta adultos.</p>
+        </div>
+      </div>
+      <div class="tb">
+        <div class="th">Ideais</div>
+        <div class="td">
+          <p><b>Equilíbrio Natural:</b> Os ciclos da floresta precisam ser protegidos acima dos indivíduos.</p>
+          <p><b>Bem Maior:</b> O mal menor é às vezes necessário para evitar o mal maior.</p>
+        </div>
+      </div>
+      <div class="tb">
+        <div class="th">Vínculos</div>
+        <div class="td">
+          <p>🌿 O Pântano Solar foi seu lar e treinamento.</p>
+          <p>🦅 Confia mais em animais do que em humanos.</p>
+        </div>
+      </div>
+      <div class="tb">
+        <div class="th">Fraquezas</div>
+        <div class="td">
+          <p>💀 Fala de morte com naturalidade, alienando aliados.</p>
+          <p>🧒 Com 10 anos, age por impulso infantil em crises.</p>
+          <p>😶 Dificuldade em se conectar com adultos.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ PÁGINA 2 ═══════════ -->
+<div class="pg">
+  <div class="topo">
+    <div class="tn">Mato Verde — Características, Magias e História</div>
+    <div class="ts">Druida · Círculo da Lua · Nível 3 · 6 magias preparadas por dia</div>
+  </div>
+  <div class="p2">
+    <div class="p2g">
+
+      <!-- ESQ: Características + Formas + História -->
+      <div>
+        <span class="ds" style="margin-top:0;margin-bottom:4px">Características e Traços</span>
+
+        <div class="sec" style="margin-bottom:5px">
+          <div class="sh">Traços da Espécie — Humano Variante</div>
+          <div>
+            <div class="fi"><span class="fn">Bônus de Atributo</span>+1 em dois atributos: +1 DES e +1 SAB (já incluídos).</div>
+            <div class="fi"><span class="fn">Perícia Extra</span>Proficiência adicional em Sobrevivência.</div>
+            <div class="fi"><span class="fn">Talento — Fey Touched (Tocado pelas Fadas)</span>+1 SAB incluído. Aprende <b>Passo Nebuloso</b>: teleporte até 9m como Ação Bônus. Grátis 1×/dia; usos extras gastam vaga de Nível 2.</div>
+          </div>
+        </div>
+
+        <div class="sec" style="margin-bottom:5px">
+          <div class="sh">Características de Classe — Druida Nível 3</div>
+          <div>
+            <div class="fi"><span class="fn">Forma Selvagem · Círculo da Lua (Ação Bônus)</span><b>2× por descanso curto.</b> Assume os PV do animal; ao chegar a 0 volta à forma normal ileso. ND ≤ 1, sem voo ou natação.</div>
+            <div class="fi"><span class="fn">Companheiro Selvagem (Tasha's)</span>Gasta 1 uso de Forma Selvagem para invocar um Familiar mágico por horas.</div>
+            <div class="fi"><span class="fn">Conjuração Druídica</span>Conhece toda a lista de magias de druida. Prepara <b>6 magias/dia</b>. Atributo: Sabedoria. Foco: Bordão druídico.</div>
+            <div class="fi"><span class="fn">Língua Druídica</span>Idioma secreto: apenas druidas o conhecem.</div>
+          </div>
+        </div>
+
+        <span class="ds" style="margin-bottom:4px">Formas Selvagens (ND ≤ 1)</span>
+        <table class="ftab">
+          <thead><tr><th>Animal</th><th>PV</th><th>CA</th><th>Mov.</th><th>Ataques e Destaques</th></tr></thead>
+          <tbody>
+            <tr><td><b>🐻 Urso Pardo</b></td><td>34</td><td>11</td><td>12m</td><td>Garras 2d6+5 · Mordida 2d6+5 · <b>2 ataques/turno</b> · FOR+5</td></tr>
+            <tr><td><b>🐺 Lobo Atroz</b></td><td>37</td><td>14</td><td>15m</td><td>Mordida 2d6+3 + Derruba (FOR CD13) · Vantagem em grupo</td></tr>
+            <tr><td><b>🕷 Aranha Gigante</b></td><td>26</td><td>14</td><td>9m</td><td>Veneno (CON CD11) · Teia imobiliza · Anda em paredes</td></tr>
+          </tbody>
+        </table>
+
+        <span class="ds" style="margin-bottom:4px">História do Personagem</span>
+        <div class="tb" style="margin-bottom:4px">
+          <div class="th">Origem</div>
+          <div class="td" style="font-size:7.5pt">
+            <p>Na campanha anterior, os heróis coletaram a Seiva Solar de Mirradel. <b>Eloy</b> pediu a seiva prometendo impedir uma velha de acabar com o mundo, mas seu plano era trazer uma deusa para <i>purgar a maldade</i> — mesmo que inocentes morressem. Os heróis o impediram e Eloy sumiu.</p>
+            <p style="margin-top:3px">Kael foi encontrado jovem e treinado no Pântano Solar para ser o próximo <b>Guardião</b>. Com o sumiço de Eloy e os eventos que destruíram o equilíbrio do lugar, ficou sem rumo. Agora perambula entre adultos buscando um novo propósito.</p>
+          </div>
+        </div>
+        <div class="tb">
+          <div class="th">Aliados e Organizações</div>
+          <div class="td" style="font-size:7.5pt">
+            <p><b>Druida Torin:</b> Guardião da Floresta de Vesperia. Referência e possível mentor.</p>
+            <p><b>Fauna do Pântano Solar:</b> Kael conhece e interage com os animais daquela região de forma única.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIR: Magias -->
+      <div>
+        <span class="ds" style="margin-top:0;margin-bottom:4px">Conjuração — Druida</span>
+
+        <div class="mi-row">
+          <div class="mib"><span class="miv">Sabedoria</span><span class="mil">Atributo Conjurador</span></div>
+          <div class="mib"><span class="miv">13</span><span class="mil">CD da Magia</span></div>
+          <div class="mib"><span class="miv">+5</span><span class="mil">Bônus Atq. Mágico</span></div>
+        </div>
+
+        <span class="ds" style="margin-bottom:4px">Espaços de Magia</span>
+        <div class="slots">
+          <div class="slb"><span class="slnv">Nível 1</span><span class="slqt">4</span><div class="sldots"><span class="sdot"></span><span class="sdot"></span><span class="sdot"></span><span class="sdot"></span></div></div>
+          <div class="slb"><span class="slnv">Nível 2</span><span class="slqt">2</span><div class="sldots"><span class="sdot"></span><span class="sdot"></span></div></div>
+          <div class="slb off"><span class="slnv">Nível 3</span><span class="slqt">—</span></div>
+          <div class="slb off"><span class="slnv">Nível 4+</span><span class="slqt">—</span></div>
+        </div>
+
+        <div class="spsec">
+          <span class="spnv">Truques (uso ilimitado)</span>
+          <table class="spt">
+            <thead><tr><th style="width:16px">✦</th><th style="width:38%">Magia</th><th>Efeito</th></tr></thead>
+            <tbody>
+              <tr><td>✦</td><td><b>Produzir Chamas</b></td><td>Ilumina ou arremessa: Atq +5, 1d8 Fogo, alcance 18m.</td></tr>
+              <tr><td>✦</td><td><b>Consertar</b></td><td>Repara quebras em objetos. Vital para flechas e armadura.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="spsec">
+          <span class="spnv">Magias de Nível 1 — preparadas (4 espaços disponíveis)</span>
+          <table class="spt">
+            <thead><tr><th style="width:38%">Magia</th><th>Efeito Resumido</th></tr></thead>
+            <tbody>
+              <tr><td><b>Enfeitiçar Pessoa</b> <span class="cc">C</span></td><td>Humanoide em 9m trata você como amigo. SAB CD 13. 1 hora.</td></tr>
+              <tr><td><b>Palavra Curativa</b></td><td>1d4 + 3 PV à distância como <b>Ação Bônus</b>.</td></tr>
+              <tr><td><b>Onda Trovejante</b></td><td>2d8 Sônico em cubo 3m; empurra inimigos 3m. CON CD 13.</td></tr>
+              <tr><td><b>Constrição</b> <span class="cc">C</span></td><td>Plantas agarram área 6m; alvos presos não se movem. FOR CD 13.</td></tr>
+              <tr><td><b>Salto</b></td><td>Toque; distância de salto triplica por 1 minuto.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="spsec">
+          <span class="spnv">Magias de Nível 2 — preparadas (2 espaços disponíveis)</span>
+          <table class="spt">
+            <thead><tr><th style="width:38%">Magia</th><th>Efeito Resumido</th></tr></thead>
+            <tbody>
+              <tr><td><b>Crescimento de Espinhos</b> <span class="cc">C</span></td><td>Área 6m de espinhos; 2d4 Perfurante ao mover. Velocidade ÷2. 10 min.</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:6pt;color:var(--mut);margin-top:2px;font-family:sans-serif"><span class="cc">C</span> = Concentração</p>
+        </div>
+
+        <div class="spsec">
+          <span class="spnv">Habilidade Especial — Fey Touched (Tocado pelas Fadas)</span>
+          <table class="spt">
+            <thead><tr><th style="width:38%">Habilidade</th><th>Descrição</th></tr></thead>
+            <tbody>
+              <tr><td><b>Passo Nebuloso</b> · Ação Bônus · 1×/dia grátis</td><td>Teleporte instantâneo para qualquer ponto visível em até <b>9 metros</b>. Sem ataque de oportunidade. Usos extras gastam 1 vaga de Nível 2. Recupera após descanso longo.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tb">
+          <div class="th">Notas Adicionais</div>
+          <div class="td" style="min-height:35px">
+            <input style="width:100%;border:none;border-bottom:1px solid var(--brd);background:transparent;font-family:inherit;font-size:7.5pt;margin-bottom:4px;display:block" type="text">
+            <input style="width:100%;border:none;border-bottom:1px solid var(--brd);background:transparent;font-family:inherit;font-size:7.5pt;display:block" type="text">
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+<!-- progressão removida: ver Kael_Druida.html -->
+<div style="display:none"><div class="p2">
+
+    <div style="background:rgba(20,83,45,.08);border:1.5px solid var(--ac2);border-radius:6px;padding:6px 10px;margin-bottom:8px;font-size:7.5pt;">
+      <b>Como usar este guia:</b> ao subir de nível, siga os passos do card correspondente. Marque o checklist e atualize a ficha antes da próxima sessão.
+    </div>
+
+    <!-- NV 4 -->
+    <div style="border:2px solid var(--ac);border-radius:6px;margin-bottom:8px;overflow:hidden;">
+      <div style="background:var(--ac);color:var(--acl);padding:4px 8px;font-size:9pt;font-weight:bold;font-family:sans-serif;">⬆ NÍVEL 4 — Atributo + Truque + Mais Magias</div>
+      <div style="padding:6px 8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:7.5pt;">
+        <div style="background:rgba(20,83,45,.06);border:1px solid var(--brd);border-radius:4px;padding:5px 7px;">
+          <b>🎲 Passo 1 — Pontos de Vida</b><br>
+          Role <b>1d8 + 2 (CON)</b> e some ao HP máximo.<br>
+          Média fixa: <b>+7 PV</b><br>
+          HP atual: <b>24</b> → Novo: <b>31</b>
+        </div>
+        <div style="background:rgba(20,83,45,.06);border:1px solid var(--brd);border-radius:4px;padding:5px 7px;">
+          <b>✨ Passo 2 — Truque Extra</b><br>
+          Druidas ganham 1 truque adicional ao nível 4.<br>
+          Sugestões: <b>Orientação</b> (+1d4 em testes), <b>Resistência</b> (+1d4 em salvaguardas) ou <b>Forma de Veneno</b>.
+        </div>
+        <div style="background:#fff8e0;border:1px solid #fde68a;border-radius:4px;padding:5px 7px;grid-column:1/-1;">
+          <b>⭐ Passo 3 — ASI ou Talento</b><br>
+          <b>Opção A (Recomendada):</b> <b>+2 em Sabedoria</b> (16→18, mod +3→+4) — sobe CD de magia para 14, bônus de ataque +6, prepara 7 magias/dia em vez de 6. Grande impacto.<br>
+          <b>Opção B:</b> <b>Conjurador de Guerra (War Caster)</b> — Vantagem nos testes de CON para manter Concentração quando levar dano. Essencial se usar muitas magias com <span style="font-size:5.5pt;border:1px solid var(--ac2);color:var(--ac2);border-radius:2px;padding:0 2px;font-family:sans-serif">C</span>.<br>
+          <b>Opção C:</b> <b>Resiliente (CON)</b> — +1 CON (14→15) + proficiência em salvaguarda de CON. Mesma ideia que War Caster para concentração, mas permanente.
+        </div>
+        <div style="background:rgba(20,83,45,.06);border:1px solid var(--brd);border-radius:4px;padding:5px 7px;">
+          <b>📖 Passo 4 — Magias Preparadas</b><br>
+          Se SAB subiu para +4:<br>
+          Prepara <b>SAB(4) + nível(4)/2 = 6</b> → <b>7 magias/dia</b><br>
+          Espaços: <b>4 de Nível 1 · 3 de Nível 2</b>
+        </div>
+        <div style="background:rgba(20,83,45,.06);border:1px solid var(--brd);border-radius:4px;padding:5px 7px;">
+          <b>✅ Checklist Nível 4</b><br>
+          ☐ Rolei / somei HP<br>
+          ☐ Escolhi truque extra<br>
+          ☐ Escolhi ASI ou Talento<br>
+          ☐ Atualizei magias preparadas
+        </div>
+      </div>
+    </div>
+
+    <!-- NV 5 -->
+    <div style="border:2px solid #166534;border-radius:6px;margin-bottom:8px;overflow:hidden;">
+      <div style="background:#166534;color:var(--acl);padding:4px 8px;font-size:9pt;font-weight:bold;font-family:sans-serif;">⬆ NÍVEL 5 — Magias de Nível 3 (Grande Salto de Poder!)</div>
+      <div style="padding:6px 8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:7.5pt;">
+        <div style="background:rgba(20,83,45,.06);border:1px solid var(--brd);border-radius:4px;padding:5px 7px;">
+          <b>🎲 HP:</b> +1d8+2 (média +7). Total: <b>~38 PV</b><br><br>
+          <b>📖 Espaços de Magia:</b><br>
+          Nível 1: 4 · Nível 2: 3 · <b>Nível 3: 2 (NOVO!)</b>
+        </div>
+        <div style="background:#fff8e0;border:1px solid #fde68a;border-radius:4px;padding:5px 7px;">
+          <b>🌟 Magias de Nível 3 Desbloqueadas</b><br>
+          <b>Raio de Trovão (Call Lightning)</b> — Invoca nuvem; 3d10 Elétrico em coluna a cada turno como Ação Bônus. C<br>
+          <b>Invocar Animais</b> — Convoca 8 lobos CR ¼ ou 2 lobos-atrozes. Exércitos.<br>
+          <b>Crescimento de Vegetação</b> — Área 18m de terreno difícil. 1h sem C.<br>
+          <b>Ventos Protetores</b> — Projéteis com desvantagem contra você. 10 min. C
+        </div>
+        <div style="background:rgba(20,83,45,.06);border:1px solid var(--brd);border-radius:4px;padding:5px 7px;grid-column:1/-1;">
+          <b>✅ Checklist Nível 5:</b>
+          ☐ HP atualizado · ☐ Espaços de Nível 3 anotados · ☐ Escolhi 2 magias de Nível 3 para aprender
+        </div>
+      </div>
+    </div>
+
+    <!-- NV 6 -->
+    <div style="border:2px solid #15803d;border-radius:6px;margin-bottom:8px;overflow:hidden;">
+      <div style="background:#15803d;color:var(--acl);padding:4px 8px;font-size:9pt;font-weight:bold;font-family:sans-serif;">⬆ NÍVEL 6 — Forma Selvagem Avançada (Círculo da Lua)</div>
+      <div style="padding:6px 8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:7.5pt;">
+        <div style="background:rgba(20,83,45,.06);border:1px solid var(--brd);border-radius:4px;padding:5px 7px;">
+          <b>🎲 HP:</b> +1d8+2 (média +7). Total: <b>~45 PV</b><br><br>
+          <b>⭐ ASI ou Talento</b> (2º ASI do Druida)
+        </div>
+        <div style="background:#e8f5e9;border:1px solid #a5d6a7;border-radius:4px;padding:5px 7px;">
+          <b>🐻 Formas Selvagens Melhoradas</b><br>
+          <b>ND ≤ 2</b> e agora pode <b>voar e nadar!</b><br>
+          Desbloqueado:<br>
+          🦅 <b>Águia Gigante</b> (CR 1) — VOO 24m, vê longe<br>
+          🐻 <b>Urso Polar</b> (CR 2) — 42 PV, mordida 2d8+5<br>
+          🐊 <b>Crocodilo Gigante</b> (CR 5) — 114 PV (limite real é CR 2 — reservado para nível 9)
+        </div>
+        <div style="background:rgba(20,83,45,.06);border:1px solid var(--brd);border-radius:4px;padding:5px 7px;grid-column:1/-1;">
+          <b>✅ Checklist Nível 6:</b>
+          ☐ HP atualizado · ☐ ASI / Talento escolhido · ☐ Tabela de Formas Selvagens atualizada (ND ≤ 2, voo e natação liberados)
+        </div>
+      </div>
+    </div>
+
+    <!-- TALENTOS -->
+    <div style="border:2px solid #7c3aed;border-radius:6px;overflow:hidden;">
+      <div style="background:#7c3aed;color:white;padding:4px 8px;font-size:9pt;font-weight:bold;font-family:sans-serif;">🎓 Catálogo de Talentos — Referência para Nível 4 e 8</div>
+      <div style="padding:6px 8px;font-size:7.5pt;">
+        <table style="width:100%;border-collapse:collapse;">
+          <thead><tr style="background:#5b21b6;color:white;"><th style="padding:3px 5px;text-align:left;width:28%">Talento</th><th style="padding:3px 5px;text-align:left">Efeito · Por que é bom para o Kael</th></tr></thead>
+          <tbody>
+            <tr style="background:rgba(124,58,237,.07)"><td style="padding:3px 5px;border-bottom:1px solid #ddd"><b>War Caster</b> ⭐</td><td style="padding:3px 5px;border-bottom:1px solid #ddd">Vantagem em CON para manter Concentração ao levar dano. Pode usar magia como ataque de oportunidade. Essencial para <span style="font-size:5.5pt;border:1px solid var(--ac2);color:var(--ac2);border-radius:2px;padding:0 2px;font-family:sans-serif">C</span> em batalha.</td></tr>
+            <tr><td style="padding:3px 5px;border-bottom:1px solid #ddd"><b>Resiliente (CON)</b></td><td style="padding:3px 5px;border-bottom:1px solid #ddd">+1 CON (14→15, mod +2→+3) + proficiência em salvaguarda de CON. CON 15 = +7 PV a mais, e raramente perde Concentração.</td></tr>
+            <tr style="background:rgba(124,58,237,.07)"><td style="padding:3px 5px;border-bottom:1px solid #ddd"><b>Fey Touched</b></td><td style="padding:3px 5px;border-bottom:1px solid #ddd">+1 SAB (17→18) + Passo Nebuloso 1×/dia grátis + 1 magia de Encantamento/Adivinhação extra. Kael já tem este talento — só para referência futura.</td></tr>
+            <tr><td style="padding:3px 5px;border-bottom:1px solid #ddd"><b>Mobile</b></td><td style="padding:3px 5px;border-bottom:1px solid #ddd">+3m de deslocamento (9m→12m). Após atacar alguém, não provoca ataque de oportunidade ao se afastar. Bom para entrar, atacar e sair da Forma Selvagem.</td></tr>
+            <tr style="background:rgba(124,58,237,.07)"><td style="padding:3px 5px"><b>Sentinel</b></td><td style="padding:3px 5px">Ataque de oportunidade reduz deslocamento a 0. Protege aliados. Bom se ficar na forma de Urso Pardo como "tank".</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>

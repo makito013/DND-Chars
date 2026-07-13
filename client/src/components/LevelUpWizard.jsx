@@ -1,0 +1,216 @@
+import { useEffect, useMemo, useState } from 'react';
+import Modal from './Modal.jsx';
+import SpellCatalogModal from './SpellCatalogModal.jsx';
+import { api } from '../api.js';
+
+// Wizard de level-up data-driven: renderiza os passos vindos da API
+// (GET /levelup) e, ao finalizar, aplica (POST /levelup) as escolhas coletadas.
+//
+// Bloco 5: o passo do tipo `spells` deixou de usar as sugestoes fixas do steps_json
+// para escolha livre — agora reaproveita o catalogo oficial da classe (mesmo modal do
+// Bloco 4), respeitando o novo nivel de magia liberado por este level-up. Magias
+// `always_prepared` (juramento/talento) do steps_json continuam sendo adicionadas
+// automaticamente, sem passar pelo catalogo.
+export default function LevelUpWizard({ character, onClose, onApplied }) {
+  const [guide, setGuide] = useState(null);
+  const [err, setErr] = useState(null);
+  const [idx, setIdx] = useState(0);
+  const [hpMax, setHpMax] = useState(null);
+  const [picks, setPicks] = useState([]);      // magias escolhidas no catalogo (objetos)
+  const [choices, setChoices] = useState({});  // stepIdx -> option string (radio)
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    api.getLevelup(character.id).then((g) => {
+      setGuide(g);
+      const hpStep = g.steps.find((s) => s.type === 'hp');
+      setHpMax(character.hp_max + (hpStep ? (hpStep.average || 0) : 0));
+    }).catch((e) => setErr(e.message));
+  }, [character.id]);
+
+  const steps = guide?.steps || [];
+  const step = steps[idx];
+  const isLast = idx === steps.length - 1;
+
+  // magias always_prepared (juramento/talento) definidas no guia: entram automaticamente
+  const autoSpells = useMemo(() => {
+    const out = [];
+    steps.forEach((s) => {
+      if (s.type === 'spells' && Array.isArray(s.spells)) {
+        s.spells.forEach((sp) => { if (sp.always_prepared) out.push(sp); });
+      }
+    });
+    return out;
+  }, [steps]);
+
+  // maior nivel de magia liberado apos este level-up (atual + slots deste guia)
+  const maxSpellLevel = useMemo(() => {
+    const lvls = character.spellSlots.filter((s) => s.total > 0).map((s) => s.level);
+    steps.forEach((s) => {
+      if (s.type === 'slots' && Array.isArray(s.slots)) s.slots.forEach((sl) => lvls.push(sl.level));
+    });
+    return lvls.length ? Math.max(0, ...lvls) : 0;
+  }, [character.spellSlots, steps]);
+
+  const payload = useMemo(() => {
+    if (!guide) return {};
+    const slots = [];
+    const resources = [];
+    const logParts = [];
+    steps.forEach((s, si) => {
+      if (s.type === 'slots' && Array.isArray(s.slots)) slots.push(...s.slots);
+      if (s.type === 'resource' && s.resourceName) resources.push({ name: s.resourceName, max: s.max });
+      if (s.type === 'choice' && choices[si]) logParts.push(`${s.title}: ${choices[si]}`);
+    });
+    const spells = [...autoSpells, ...picks];
+    return { hp_max: hpMax, slots, spells, resources, log: logParts.join(' | ') || null };
+  }, [guide, steps, hpMax, autoSpells, picks, choices]);
+
+  async function finish() {
+    setSaving(true);
+    try {
+      const updated = await api.applyLevelup(character.id, payload);
+      onApplied(updated);
+    } catch (e) {
+      setErr(e.message);
+      setSaving(false);
+    }
+  }
+
+  const title = guide ? `Subir para o Nível ${guide.level}` : 'Subir de Nível';
+  // nomes ja possuidos ou ja escolhidos, para nao oferecer duplicados no catalogo
+  const excludeNames = [...character.spells.map((s) => s.name), ...autoSpells.map((s) => s.name), ...picks.map((s) => s.name)];
+
+  return (
+    <Modal title={title} onClose={onClose}>
+      {err && <div className="err-banner">{err}</div>}
+      {!guide ? (
+        <div className="center">Carregando guia...</div>
+      ) : (
+        <>
+          {!guide.configured && (
+            <div className="warn">Este nível ainda não tem conteúdo detalhado cadastrado. Um passo genérico
+              é oferecido: ajuste o PV e edite o resto manualmente pela ficha.</div>
+          )}
+          <div className="wz-steps">
+            {steps.map((s, i) => (
+              <div key={i} className={`wz-dot ${i === idx ? 'active' : ''} ${i < idx ? 'done' : ''}`}>
+                {i < idx ? '✓' : i + 1}
+              </div>
+            ))}
+          </div>
+
+          <div className="wz-step">
+            <h3>{step.title || guide.title}</h3>
+            {step.body && <div className="body-text">{step.body}</div>}
+
+            {step.type === 'hp' && (
+              <div className="hp-field" style={{ maxWidth: 180 }}>
+                <label>Novo PV Máximo</label>
+                <input type="number" value={hpMax ?? ''} onChange={(e) => setHpMax(parseInt(e.target.value, 10) || 0)} />
+              </div>
+            )}
+
+            {step.type === 'slots' && Array.isArray(step.slots) && (
+              <ul>{step.slots.map((sl, i) => <li key={i}>Nível {sl.level}: <b>{sl.total}</b> espaços</li>)}</ul>
+            )}
+
+            {step.type === 'resource' && (
+              <p>Recurso <b>{step.resourceName}</b> será ajustado para máximo <b>{step.max}</b>.</p>
+            )}
+
+            {step.type === 'spells' && (
+              <SpellStep
+                step={step}
+                autoSpells={step.spells ? step.spells.filter((sp) => sp.always_prepared) : []}
+                picks={picks}
+                onRemovePick={(name) => setPicks((p) => p.filter((s) => s.name !== name))}
+                onOpenCatalog={() => setCatalogOpen(true)}
+              />
+            )}
+
+            {step.type === 'choice' && Array.isArray(step.options) && step.options.map((opt, oi) => (
+              <label key={oi} className="wz-opt">
+                <input type="radio" name={`choice-${idx}`} checked={choices[idx] === opt}
+                  onChange={() => setChoices((c) => ({ ...c, [idx]: opt }))} />
+                <span>{opt}</span>
+              </label>
+            ))}
+
+            {step.type === 'checklist' && Array.isArray(step.items) && (
+              <ul>{step.items.map((it, i) => <li key={i}>{it}</li>)}</ul>
+            )}
+          </div>
+
+          <div className="wz-nav">
+            <button className="btn ghost" onClick={() => (idx === 0 ? onClose() : setIdx(idx - 1))}>
+              {idx === 0 ? 'Cancelar' : '← Voltar'}
+            </button>
+            {isLast ? (
+              <button className="btn accent" onClick={finish} disabled={saving}>
+                {saving ? 'Aplicando...' : `Confirmar Nível ${guide.level}`}
+              </button>
+            ) : (
+              <button className="btn accent" onClick={() => setIdx(idx + 1)}>Avançar →</button>
+            )}
+          </div>
+        </>
+      )}
+
+      {catalogOpen && (
+        <SpellCatalogModal
+          klass={character.klass}
+          maxLevel={maxSpellLevel}
+          excludeNames={excludeNames}
+          title={`Escolher magia — ${character.klass}`}
+          onClose={() => setCatalogOpen(false)}
+          onPick={(picked) => {
+            setPicks((p) => (p.some((s) => s.name === picked.name) ? p : [...p, picked]));
+            setCatalogOpen(false);
+          }}
+        />
+      )}
+    </Modal>
+  );
+}
+
+// Passo de magias: mostra as automaticas (juramento/talento) e a escolha livre via catalogo.
+function SpellStep({ step, autoSpells, picks, onRemovePick, onOpenCatalog }) {
+  const hasChoice = !step.spells || step.spells.some((sp) => !sp.always_prepared) || step.spells.length === 0;
+  return (
+    <>
+      {autoSpells.length > 0 && (
+        <div style={{ marginBottom: 12 }}>
+          <div className="tagline" style={{ marginBottom: 6 }}>Adicionadas automaticamente</div>
+          {autoSpells.map((sp, i) => (
+            <div key={i} className="wz-opt" style={{ opacity: .85 }}>
+              <span>
+                <b>{sp.name}</b> <span className="badge">automática</span>
+                {sp.description ? <div className="dim" style={{ fontSize: '.8rem' }}>{sp.description}</div> : null}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {hasChoice && (
+        <div>
+          <div className="tagline" style={{ marginBottom: 6 }}>Escolher do catálogo da classe</div>
+          {picks.length === 0 && <p className="dim" style={{ fontSize: '.85rem' }}>Nenhuma escolhida ainda.</p>}
+          {picks.map((sp) => (
+            <div key={sp.name} className="wz-opt">
+              <span>
+                <b>{sp.name}</b> <span className="dim" style={{ fontSize: '.78rem' }}>
+                  ({sp.level === 0 ? 'Truque' : `Nível ${sp.level}`}{sp.school ? ` · ${sp.school}` : ''})
+                </span>
+              </span>
+              <button className="btn ghost danger sm" onClick={() => onRemovePick(sp.name)}>remover</button>
+            </div>
+          ))}
+          <button className="btn accent" style={{ marginTop: 8 }} onClick={onOpenCatalog}>+ Adicionar magia do catálogo</button>
+        </div>
+      )}
+    </>
+  );
+}

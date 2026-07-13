@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Biorn Dorflex · Paladino</title>
+<style>
+@page { size: A4 portrait; margin: 7mm; }
+*{ box-sizing:border-box; margin:0; padding:0;
+   -webkit-print-color-adjust:exact!important;
+   print-color-adjust:exact!important; }
+:root{
+  --ac:#58180D; --ac2:#7B1F10; --acl:#F5D06A;
+  --pg:#EEE5CE; --wh:#FFFEF5;
+  --brd:#C8BFA8; --brd2:#A89880;
+  --txt:#1a1209; --mut:#6b5040;
+}
+body{ font-family:'Palatino Linotype','Book Antiqua','Georgia',serif;
+      background:#b0a898; color:var(--txt); font-size:8.5pt; line-height:1.3; }
+
+/* ── FOLHA ── */
+.pg{ width:196mm; min-height:282mm; background:var(--pg);
+     margin:4mm auto; padding:0; page-break-after:always; }
+
+/* ── CABEÇALHO ── */
+.topo{ background:var(--ac); color:var(--acl); padding:5px 9px 4px;
+       border-bottom:2.5px solid var(--acl); }
+.tn{ font-size:20pt; font-weight:bold; font-style:italic;
+     text-transform:uppercase; letter-spacing:1px; line-height:1; }
+.ts{ font-size:7.5pt; color:#ddc890; }
+
+/* META */
+.meta{ display:grid; grid-template-columns:repeat(6,1fr);
+       background:var(--wh); border-bottom:2px solid var(--brd2); }
+.mc{ padding:2px 5px; border-right:1px solid var(--brd); text-align:center; }
+.mc:last-child{ border-right:none; }
+.ml{ display:block; font-size:5pt; text-transform:uppercase;
+     letter-spacing:.7px; color:var(--mut); font-family:sans-serif; }
+.mv{ display:block; font-size:8.5pt; font-weight:bold; }
+
+/* ── CORPO: 3 COLUNAS ── */
+/* Esq: escudos+salvaguardas | Centro: combate+ataques | Dir: perícias+personalidade */
+.corpo{ display:grid; grid-template-columns:142px 1fr 182px;
+        padding:5px 6px; align-items:start; }
+
+/* ══════════════════════════════
+   COLUNA ESQUERDA
+   escudos + inspir/prof + salvaguardas + passivos + outras prof
+══════════════════════════════ */
+.col-esq{ padding-right:6px; border-right:1.5px solid var(--brd2); }
+
+/* ESCUDOS */
+.shields{ display:flex; flex-direction:column; gap:4px; margin-bottom:6px; }
+.sw{ display:flex; flex-direction:column; align-items:center; }
+.sb-box{ width:130px; border:2px solid var(--ac2); border-radius:5px 5px 0 0;
+         border-bottom:none; background:var(--wh); text-align:center;
+         padding:2px 4px 5px; }
+.sb-box.d{ background:#FFF3EE; border-color:var(--ac); }
+.sb-tip{ width:0; height:0; border-left:65px solid transparent;
+         border-right:65px solid transparent; border-top:13px solid var(--ac2);
+         position:relative; }
+.sb-tip::after{ content:''; position:absolute; top:-14px; left:-63px;
+                border-left:63px solid transparent; border-right:63px solid transparent;
+                border-top:11px solid var(--wh); }
+.sb-tip.d{ border-top-color:var(--ac); }
+.sb-tip.d::after{ border-top-color:#FFF3EE; }
+.sn{ font-size:6pt; text-transform:uppercase; letter-spacing:.5px;
+     color:var(--mut); font-family:sans-serif; font-weight:bold; display:block; }
+.sm{ font-size:19pt; font-weight:bold; display:block; line-height:1; color:var(--txt); }
+.sb-box.d .sm{ color:var(--ac); }
+.ss{ display:inline-block; font-size:8pt; font-weight:bold;
+     border:1.5px solid var(--brd2); border-radius:10px;
+     padding:0 9px; background:var(--pg); margin-top:1px; }
+
+/* INSPIR / PROF */
+.ip{ display:flex; gap:4px; margin-bottom:6px; }
+.ipb{ flex:1; border:1.5px solid var(--brd); border-radius:4px;
+      background:var(--wh); text-align:center; padding:2px 3px; }
+.ipv{ font-size:12pt; font-weight:bold; display:block; line-height:1.1; }
+.ipl{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+      color:var(--mut); font-family:sans-serif; display:block; }
+
+/* BLOCOS GENÉRICOS */
+.sec{ margin-bottom:5px; border:1.5px solid var(--brd);
+      border-radius:4px; background:var(--wh); overflow:hidden; }
+.sh{ background:var(--ac); color:var(--acl); font-size:5.5pt;
+     text-transform:uppercase; letter-spacing:.9px; font-family:sans-serif;
+     font-weight:bold; text-align:center; padding:2px 4px; }
+.sb{ padding:3px 5px; }
+
+/* LISTA COM PONTOS */
+.cl{ list-style:none; }
+.cl li{ display:flex; align-items:center; gap:3px;
+        padding:1.5px 0; border-bottom:1px solid rgba(180,160,120,.2);
+        font-size:7.5pt; }
+.cl li:last-child{ border-bottom:none; }
+.dot{ width:8px; height:8px; border-radius:50%;
+      border:1.5px solid var(--brd2); flex-shrink:0; }
+.dot.on{ background:var(--ac); border-color:var(--ac); }
+.cn{ flex:1; }
+.cv{ font-weight:bold; min-width:22px; text-align:right; color:var(--ac); }
+.cv.n{ color:var(--txt); }
+
+/* PASSIVOS */
+.pr{ display:flex; justify-content:space-between; align-items:center;
+     padding:2px 0; border-bottom:1px dotted var(--brd); font-size:7.5pt; }
+.pr:last-child{ border-bottom:none; }
+
+/* ══════════════════════════════
+   COLUNA CENTRO
+   combate + ataques + equipamento
+══════════════════════════════ */
+.col-cen{ padding:0 6px; }
+
+.ds{ display:block; margin:4px 0 3px; background:var(--ac); color:var(--acl);
+     font-size:5.5pt; text-transform:uppercase; letter-spacing:.9px;
+     font-family:sans-serif; font-weight:bold; text-align:center;
+     padding:2px 4px; border-radius:3px; }
+
+/* LINHA DE COMBATE */
+.ctop{ display:flex; gap:4px; margin-bottom:4px; align-items:stretch; }
+.cs{ border:2px solid var(--brd2); border-radius:4px; background:var(--wh);
+     text-align:center; padding:3px 5px; display:flex; flex-direction:column;
+     justify-content:center; }
+.cs.ca{ border-color:#1e3a5f; background:#eaf0ff; }
+.cs.vel{ border-color:#7c5c00; background:#fff8e0; }
+.cs .v{ font-size:15pt; font-weight:bold; display:block; line-height:1.1; }
+.cs .l{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+        color:var(--mut); font-family:sans-serif; display:block; }
+.hp-max{ flex:1; border:2px solid var(--ac2); border-radius:4px;
+         background:#FFF0EC; text-align:center; padding:3px 5px;
+         display:flex; flex-direction:column; justify-content:center; }
+.hp-max .l{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+            color:var(--mut); font-family:sans-serif; display:block; }
+.hp-max .v{ font-size:15pt; font-weight:bold; color:var(--ac); display:block; line-height:1.1; }
+
+/* HP + HD + DEATH */
+.hp2{ display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:4px; }
+.hpb{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh); padding:3px 5px; }
+.hpb label{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+            color:var(--mut); font-family:sans-serif; display:block; margin-bottom:2px; }
+.hpb input{ display:block; width:100%; height:20px; border:none;
+            border-bottom:1.5px solid var(--brd); background:transparent;
+            font-size:12pt; text-align:center; font-family:inherit; }
+
+.hdd{ display:grid; grid-template-columns:1fr 1.5fr; gap:4px; margin-bottom:4px; }
+.hdb{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh); padding:3px 5px; }
+.hdb label{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+            color:var(--mut); font-family:sans-serif; display:block; margin-bottom:2px; }
+.hdv{ font-size:12pt; font-weight:bold; text-align:center; display:block; }
+.dsr{ display:flex; gap:3px; align-items:center; margin-top:3px; }
+.dst{ font-size:5pt; text-transform:uppercase; color:var(--mut);
+      font-family:sans-serif; min-width:44px; }
+.dc{ width:9px; height:9px; border-radius:50%;
+     border:1.5px solid var(--brd2); display:inline-block; }
+
+/* ATAQUES */
+.atb{ width:100%; border-collapse:collapse; font-size:7.5pt; margin-bottom:3px; }
+.atb th{ background:var(--ac); color:var(--acl); padding:2px 4px;
+         text-align:left; font-size:5.5pt; text-transform:uppercase;
+         letter-spacing:.5px; font-family:sans-serif; }
+.atb td{ padding:2px 4px; border-bottom:1px solid rgba(180,160,120,.3); }
+.atb tr:nth-child(even) td{ background:rgba(238,229,206,.6); }
+.atb input{ display:block; width:100%; border:none;
+            border-bottom:1px solid var(--brd); background:transparent;
+            font-family:inherit; font-size:7.5pt; height:13px; }
+
+/* EQUIPAMENTO */
+.equip{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh);
+        padding:3px 6px; margin-bottom:4px; font-size:7.5pt; line-height:1.45; }
+.equip p{ margin-bottom:1.5px; }
+
+/* MOEDAS */
+.coins{ display:grid; grid-template-columns:repeat(5,1fr); gap:3px; }
+.coinb{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh);
+        text-align:center; padding:2px; }
+.coint{ font-size:5.5pt; text-transform:uppercase; font-family:sans-serif;
+        font-weight:bold; color:var(--mut); display:block; }
+.coinbl{ display:block; border-bottom:1.5px solid var(--brd);
+         height:16px; width:28px; margin:2px auto; }
+
+/* ══════════════════════════════
+   COLUNA DIREITA
+   perícias (2 colunas) + personalidade
+══════════════════════════════ */
+.col-dir{ padding-left:6px; border-left:1.5px solid var(--brd2); }
+
+/* PERÍCIAS EM 2 COLUNAS */
+.skills2{ columns:2; column-gap:5px; }
+.ski{ display:flex; align-items:center; gap:2px; break-inside:avoid;
+      padding:1px 0; border-bottom:1px solid rgba(180,160,120,.2); font-size:7pt; }
+.ski:last-child{ border-bottom:none; }
+.sk-n{ flex:1; line-height:1.2; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; min-width:0; }
+.sk-v{ font-weight:bold; min-width:18px; text-align:right; color:var(--ac); font-size:7pt; }
+.sk-v.n{ color:var(--txt); }
+
+/* TRAÇOS DE PERSONALIDADE */
+.tb{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh);
+     margin-bottom:4px; overflow:hidden; }
+.th{ background:var(--ac); color:var(--acl); font-size:5.5pt;
+     text-transform:uppercase; letter-spacing:.8px; font-family:sans-serif;
+     font-weight:bold; padding:2px 5px; }
+.td{ padding:3px 5px; font-size:7.5pt; line-height:1.4; }
+.td p{ margin-bottom:2px; }
+
+/* ══════════════════════════════
+   PÁGINA 2
+══════════════════════════════ */
+.p2{ padding:5px 6px; }
+.p2g{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+
+/* FEATURES */
+.fi{ padding:3px 5px; border-bottom:1px solid rgba(180,160,120,.25);
+     font-size:7.5pt; line-height:1.4; }
+.fi:last-child{ border-bottom:none; }
+.fn{ font-weight:bold; color:var(--ac); display:block; font-size:7pt;
+     margin-bottom:1px; }
+
+/* MAGIA */
+.mi-row{ display:flex; gap:6px; margin-bottom:5px; }
+.mib{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh);
+      text-align:center; padding:3px 6px; flex:1; }
+.miv{ font-size:13pt; font-weight:bold; display:block; line-height:1.2; }
+.mil{ font-size:5pt; text-transform:uppercase; letter-spacing:.5px;
+      color:var(--mut); font-family:sans-serif; display:block; }
+
+.slots{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-bottom:5px; }
+.slb{ border:1.5px solid var(--brd); border-radius:4px; background:var(--wh);
+      text-align:center; padding:2px; }
+.slb.off{ opacity:.35; }
+.slnv{ font-size:5pt; text-transform:uppercase; color:var(--mut);
+       font-family:sans-serif; display:block; }
+.slqt{ font-size:11pt; font-weight:bold; display:block; line-height:1.2; }
+.sldots{ display:flex; gap:2px; justify-content:center; margin-top:2px; }
+.sdot{ width:8px; height:8px; border-radius:50%;
+       border:1.5px solid var(--ac2); display:inline-block; }
+
+.spsec{ margin-bottom:5px; }
+.spnv{ font-size:6.5pt; text-transform:uppercase; letter-spacing:.7px;
+       color:var(--wh); background:var(--ac); font-family:sans-serif;
+       font-weight:bold; padding:2px 5px; border-radius:3px 3px 0 0; display:block; }
+.spt{ width:100%; border-collapse:collapse; font-size:7.5pt; }
+.spt th{ background:var(--ac2); color:#ffe0b0; padding:2px 4px;
+         font-size:5.5pt; text-transform:uppercase; letter-spacing:.4px; font-family:sans-serif; }
+.spt td{ padding:2px 4px; border-bottom:1px solid rgba(180,160,120,.3); vertical-align:top; }
+.spt tr:nth-child(even) td{ background:rgba(238,229,206,.5); }
+.cc{ display:inline-block; font-size:5pt; border:1px solid var(--ac2);
+     color:var(--ac2); border-radius:2px; padding:0 2px; font-family:sans-serif; }
+
+.hbb{ border:2px solid #9a6800; border-radius:4px; overflow:hidden; margin-top:5px; }
+.hbh{ background:#9a6800; color:#fff3c0; font-size:5.5pt; text-transform:uppercase;
+      letter-spacing:.8px; font-family:sans-serif; font-weight:bold; padding:2px 5px; }
+.hbt{ width:100%; border-collapse:collapse; font-size:7.5pt; }
+.hbt th{ background:#7c5000; color:#ffe9a0; padding:2px 4px;
+         font-size:5.5pt; text-transform:uppercase; font-family:sans-serif; }
+.hbt td{ padding:2.5px 4px; border-bottom:1px solid #e8d099; vertical-align:top; }
+.hbt tr:nth-child(even) td{ background:#fdf6df; }
+
+@media print{
+  :root{ --pg:white; --wh:white; }
+  body{ background:white!important; }
+  .pg{ margin:0!important; width:100%!important; background:white!important; }
+  .noprint{ display:none!important; }
+  input{ border:none!important; border-bottom:1px solid #999!important; }
+}
+.btnp{ position:fixed; bottom:12px; right:12px; background:var(--ac); color:var(--acl);
+       border:2px solid var(--acl); padding:7px 16px; font-size:10pt;
+       border-radius:6px; cursor:pointer; font-family:inherit; font-weight:bold; z-index:999; }
+</style>
+</head>
+<body>
+<button class="btnp noprint" onclick="window.print()">🖨 Imprimir</button>
+
+<!-- ═══════════ PÁGINA 1 ═══════════ -->
+<div class="pg">
+  <div class="topo">
+    <div class="tn">Biorn Dorflex</div>
+    <div class="ts">Leonin · Paladino · Juramento da Vingança · Nível 3</div>
+  </div>
+  <div class="meta">
+    <div class="mc"><span class="ml">Classe &amp; Nível</span><span class="mv">Paladino 3</span></div>
+    <div class="mc"><span class="ml">Antecedente</span><span class="mv">Soldado</span></div>
+    <div class="mc"><span class="ml">Jogador</span><span class="mv"></span></div>
+    <div class="mc"><span class="ml">Raça</span><span class="mv">Leonin</span></div>
+    <div class="mc"><span class="ml">Alinhamento</span><span class="mv">Neutro e Bom</span></div>
+    <div class="mc"><span class="ml">Experiência</span><span class="mv">900 XP</span></div>
+  </div>
+
+  <div class="corpo">
+
+    <!-- ── ESQ: escudos + salvaguardas ── -->
+    <div class="col-esq">
+      <div class="shields">
+        <div class="sw"><div class="sb-box d"><span class="sn">Força</span><span class="sm">+3</span><span class="ss">16</span></div><div class="sb-tip d"></div></div>
+        <div class="sw"><div class="sb-box"><span class="sn">Destreza</span><span class="sm">+0</span><span class="ss">10</span></div><div class="sb-tip"></div></div>
+        <div class="sw"><div class="sb-box"><span class="sn">Constituição</span><span class="sm">+2</span><span class="ss">14</span></div><div class="sb-tip"></div></div>
+        <div class="sw"><div class="sb-box"><span class="sn">Inteligência</span><span class="sm">−1</span><span class="ss">8</span></div><div class="sb-tip"></div></div>
+        <div class="sw"><div class="sb-box"><span class="sn">Sabedoria</span><span class="sm">+1</span><span class="ss">12</span></div><div class="sb-tip"></div></div>
+        <div class="sw"><div class="sb-box d"><span class="sn">Carisma</span><span class="sm">+2</span><span class="ss">15</span></div><div class="sb-tip d"></div></div>
+      </div>
+
+      <div class="ip">
+        <div class="ipb"><span class="ipv">☐</span><span class="ipl">Inspiração</span></div>
+        <div class="ipb"><span class="ipv">+2</span><span class="ipl">Bônus Prof.</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">Salvaguardas</div>
+        <div class="sb">
+          <ul class="cl">
+            <li><span class="dot"></span><span class="cn">Força</span><span class="cv n">+3</span></li>
+            <li><span class="dot"></span><span class="cn">Destreza</span><span class="cv n">+0</span></li>
+            <li><span class="dot"></span><span class="cn">Constituição</span><span class="cv n">+2</span></li>
+            <li><span class="dot"></span><span class="cn">Inteligência</span><span class="cv n">−1</span></li>
+            <li><span class="dot on"></span><span class="cn"><b>Sabedoria</b></span><span class="cv">+3</span></li>
+            <li><span class="dot on"></span><span class="cn"><b>Carisma</b></span><span class="cv">+4</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">Percepção Passiva</div>
+        <div class="sb">
+          <div class="pr"><span>Percepção</span><b>11</b></div>
+          <div class="pr"><span>Investigação</span><b>9</b></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sh">Proficiências e Idiomas</div>
+        <div class="sb" style="font-size:7pt;line-height:1.55">
+          <b>Arm.:</b> Leves, Médias, Pesadas, Escudos<br>
+          <b>Armas:</b> Simples e Marciais<br>
+          <b>Idiomas:</b> Comum, Leonin<br>
+          <b>Ferramentas:</b> Xadrez Tridimensional<br>
+          <b>Magia:</b> Carisma · CD 12 · Bônus +4
+        </div>
+      </div>
+    </div><!-- fim col-esq -->
+
+    <!-- ── CENTRO: combate + ataques + equipamento ── -->
+    <div class="col-cen">
+
+      <div class="ctop">
+        <div class="cs ca"><span class="l">Classe de Armadura</span><span class="v">16</span><span style="font-size:5.5pt;color:#1e3a5f;font-family:sans-serif">Cota de Malha</span></div>
+        <div class="cs"><span class="l">Iniciativa</span><span class="v">+0</span></div>
+        <div class="cs vel"><span class="l">Deslocamento</span><span class="v">10,5m</span></div>
+        <div class="hp-max"><span class="l">PV Máximos</span><span class="v">29</span></div>
+      </div>
+
+      <div class="hp2">
+        <div class="hpb"><label>Pontos de Vida Atuais</label><input type="text"></div>
+        <div class="hpb"><label>PV Temporários</label><input type="text"></div>
+      </div>
+
+      <div class="hdd">
+        <div class="hdb">
+          <label>Dados de Vida</label>
+          <span class="hdv">3 × d10</span>
+          <span style="font-size:5.5pt;color:var(--mut);font-family:sans-serif;text-align:center;display:block">Usados: ___ / 3</span>
+        </div>
+        <div class="hdb">
+          <label>Testes de Morte</label>
+          <div class="dsr"><span class="dst">Sucessos</span><span class="dc"></span><span class="dc"></span><span class="dc"></span></div>
+          <div class="dsr"><span class="dst">Falhas</span><span class="dc"></span><span class="dc"></span><span class="dc"></span></div>
+        </div>
+      </div>
+
+      <span class="ds">Ataques e Conjuração</span>
+      <table class="atb" style="margin-bottom:3px">
+        <thead><tr><th style="width:44%">Nome</th><th style="width:20%">Bônus Atq.</th><th>Dano / Tipo</th></tr></thead>
+        <tbody>
+          <tr><td><b>Espadão (Greatsword)</b></td><td>+5</td><td>2d6 + 3 · Cortante</td></tr>
+          <tr><td>↳ Destruição Divina (Nv1)</td><td>—</td><td>+ 2d8 Radiante</td></tr>
+          <tr><td>↳ Dest. Divina vs Morto-Vivo</td><td>—</td><td>+ 3d8 Radiante</td></tr>
+          <tr><td>Garras (Traço Leonin)</td><td>+5</td><td>1d4 + 3 · Cortante</td></tr>
+          <tr><td><input type="text" placeholder="—"></td><td><input type="text"></td><td><input type="text"></td></tr>
+          <tr><td><input type="text" placeholder="—"></td><td><input type="text"></td><td><input type="text"></td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:6pt;color:var(--mut);margin-bottom:4px;font-family:sans-serif">Estilo Armas Grandes: relança 1s e 2s no dado de dano do Espadão.</p>
+
+      <span class="ds">Equipamento</span>
+      <div class="equip">
+        <p><b>Espadão Sagrado</b> — 2d6+3 Cortante · Pesada, Duas Mãos</p>
+        <p><b>Cota de Anéis</b> — CA 14 · Pesada · Desvantagem em Furtividade</p>
+        <p><b>Símbolo Sagrado de Lathander</b> — Foco Mágico para magias paladinas</p>
+        <p><b>Roupas de Frio Severo</b> — Evita Exaustão em regiões gélidas</p>
+        <p><b>Estacas de Madeira (5) + Malho</b> — Para imobilizar vampiros</p>
+        <p><b>Kit de Curandeiro</b> — 10 usos · estabiliza aliados sem magia</p>
+        <p><b>Rações de Viagem</b> — 4 dias</p>
+      </div>
+
+      <div class="coins">
+        <div class="coinb"><span class="coint">PC</span><span class="coinbl"></span></div>
+        <div class="coinb"><span class="coint">PP</span><span class="coinbl"></span></div>
+        <div class="coinb"><span class="coint">PE</span><span class="coinbl"></span></div>
+        <div class="coinb"><span class="coint" style="color:#9a6800">PO</span><span style="font-size:9pt;font-weight:bold;display:block;text-align:center;color:#9a6800">−3</span></div>
+        <div class="coinb"><span class="coint">PL</span><span class="coinbl"></span></div>
+      </div>
+
+    </div><!-- fim col-cen -->
+
+    <!-- ── DIR: perícias (2 col) + personalidade ── -->
+    <div class="col-dir">
+
+      <div class="sec" style="margin-bottom:5px">
+        <div class="sh">Perícias</div>
+        <div class="sb">
+          <div class="skills2">
+            <div class="ski"><span class="dot"></span><span class="sk-n">Acrobacia (Des)</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Arcanismo (Int)</span><span class="sk-v n">−1</span></div>
+            <div class="ski"><span class="dot on"></span><span class="sk-n"><b>Atletismo (For)</b></span><span class="sk-v">+5</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Atuação (Car)</span><span class="sk-v n">+2</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Enganação (Car)</span><span class="sk-v n">+2</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Furtividade (Des) ⚠</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">História (Int)</span><span class="sk-v n">−1</span></div>
+            <div class="ski"><span class="dot on"></span><span class="sk-n"><b>Intimidação (Car)</b></span><span class="sk-v">+4</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Intuição (Sab)</span><span class="sk-v n">+1</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Investigação (Int)</span><span class="sk-v n">−1</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Lidar c/ Animais</span><span class="sk-v n">+1</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Medicina (Sab)</span><span class="sk-v n">+1</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Natureza (Int)</span><span class="sk-v n">−1</span></div>
+            <div class="ski"><span class="dot on"></span><span class="sk-n"><b>Percepção (Sab)</b></span><span class="sk-v">+3</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Persuasão (Car)</span><span class="sk-v n">+2</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Prestidigitação</span><span class="sk-v n">+0</span></div>
+            <div class="ski"><span class="dot"></span><span class="sk-n">Religião (Int)</span><span class="sk-v n">−1</span></div>
+            <div class="ski"><span class="dot on"></span><span class="sk-n"><b>Sobrevivência (Sab)</b></span><span class="sk-v">+3</span></div>
+          </div>
+          <p style="font-size:5.5pt;color:var(--mut);margin-top:3px;font-family:sans-serif">● com proficiência (+2) · ⚠ desv. arm. pesada</p>
+        </div>
+      </div>
+
+      <div class="tb">
+        <div class="th">Aparência</div>
+        <div class="td">
+          <p><b>Altura:</b> 2,20 m &nbsp;·&nbsp; <b>Peso:</b> 120 kg &nbsp;·&nbsp; <b>Olhos:</b> Azuis</p>
+          <p>Leonin imponente de juba grande e reluzente. Porte colossal que intimida antes mesmo de falar.</p>
+        </div>
+      </div>
+      <div class="tb">
+        <div class="th">Traços de Personalidade</div>
+        <div class="td">
+          <p>Orgulhoso e imponente, feito para intimidar. Por baixo da juba ainda é um gato nervoso que engasga com bola de pelo no pior momento.</p>
+          <p>Não suporta autoridades arrogantes; instinto é humilhá-las com peças e enganos.</p>
+        </div>
+      </div>
+      <div class="tb">
+        <div class="th">Ideais</div>
+        <div class="td">
+          <p><b>Expurgo:</b> Mortos-vivos são abominação. Os fins justificam os meios.</p>
+          <p><b>Justiça Implacável:</b> Sem piedade para quem traz trevas.</p>
+        </div>
+      </div>
+      <div class="tb">
+        <div class="th">Vínculos</div>
+        <div class="td">
+          <p>🦁 A Tribo exilou-o; quer provar que estavam errados.</p>
+          <p>☀️ Lathander e a Igreja de Elturel deram propósito.</p>
+          <p>⚔️ O Espadão é seu juramento em aço.</p>
+        </div>
+      </div>
+      <div class="tb">
+        <div class="th">Fraquezas</div>
+        <div class="td">
+          <p>🎭 Enganador compulsivo com os arrogantes.</p>
+          <p>🤢 Engasga com bola de pelo no início da batalha.</p>
+          <p>😤 Senso moral rígido e absolutamente inflexível.</p>
+        </div>
+      </div>
+
+    </div><!-- fim col-dir -->
+  </div><!-- fim corpo -->
+</div><!-- fim pg1 -->
+
+<!-- ═══════════ PÁGINA 2 ═══════════ -->
+<div class="pg">
+  <div class="topo">
+    <div class="tn">Biorn Dorflex — Características, Magias e História</div>
+    <div class="ts">Paladino · Juramento da Vingança · Nível 3</div>
+  </div>
+  <div class="p2">
+    <div class="p2g">
+
+      <!-- ESQUERDA: Características e Traços -->
+      <div>
+        <span class="ds" style="margin-top:0;margin-bottom:4px">Características e Traços</span>
+
+        <div class="sec" style="margin-bottom:5px">
+          <div class="sh">Traços da Espécie — Leonin</div>
+          <div>
+            <div class="fi"><span class="fn">Rugido Assustador (Ação Bônus · 1×/descanso)</span>Inimigos em 3m devem passar em Sabedoria CD 13 ou ficam Amedrontados.</div>
+            <div class="fi"><span class="fn">Garras Formidáveis</span>Armas naturais: 1d4 + FOR Cortante.</div>
+            <div class="fi"><span class="fn">Visão no Escuro</span>18 metros.</div>
+            <div class="fi"><span class="fn">Deslocamento</span>10,5 metros por turno.</div>
+          </div>
+        </div>
+
+        <div class="sec" style="margin-bottom:5px">
+          <div class="sh">Características de Classe — Paladino Nível 3</div>
+          <div>
+            <div class="fi"><span class="fn">Sentido Divino</span>Detecta presenças malignas e benignas fortes (mortos-vivos, demônios, celestiais) próximas.</div>
+            <div class="fi"><span class="fn">Cura Pelas Mãos</span>Reserva de <b>15 PV</b> (Nível × 5). Toque para curar ou gastar 5 PV para remover doença / veneno.</div>
+            <div class="fi"><span class="fn">Estilo de Luta — Armas Grandes</span>Ao rolar 1 ou 2 no dado de dano de uma arma de duas mãos, relance e use o novo resultado.</div>
+            <div class="fi"><span class="fn">Destruição Divina (Divine Smite)</span>Ao acertar ataque corpo a corpo, gaste 1 Espaço de Magia: <b>+2d8 Dano Radiante</b>. Contra Mortos-Vivos ou Corruptores: <b>+3d8</b>.</div>
+          </div>
+        </div>
+
+        <div class="sec" style="margin-bottom:5px">
+          <div class="sh">Subclasse — Juramento da Vingança · Canalizar Divindade (2×/desc. curto)</div>
+          <div>
+            <div class="fi"><span class="fn">Inimizade Jurada (Ação Bônus)</span>Marca uma criatura em até 3m. Por 1 minuto (ou até morrer): <b>Vantagem em TODOS os ataques</b> contra ela. Use no chefe ou no Lorde Vampiro.</div>
+            <div class="fi"><span class="fn">Abjurar Inimigo (Ação)</span>Ergue o símbolo de Lathander. Alvo fica paralisado de medo, deslocamento 0. Mortos-Vivos têm <b>Desvantagem</b> para resistir.</div>
+          </div>
+        </div>
+
+        <!-- HISTÓRIA -->
+        <span class="ds" style="margin-bottom:4px">História do Personagem</span>
+        <div class="tb" style="margin-bottom:4px">
+          <div class="th">Origem</div>
+          <div class="td" style="font-size:7.5pt">
+            <p>Cresceu em tribo Leonina que rejeita deuses — leões confiam nas garras, não nos céus. Desde filhote, Lathander sussurrava em sua mente, escolhendo-o para expurgar a abominação dos Mortos-Vivos.</p>
+            <p>Ao aceitar o chamado foi <b>exilado</b> e viajou até Elturel, a Cidade Sagrada. A Igreja já o aguardava por visões proféticas. Lá foi treinado, canalizou sua raiva em propósito divino e recebeu o Espadão Sagrado da ordem.</p>
+          </div>
+        </div>
+        <div class="tb">
+          <div class="th">Aliados e Organizações</div>
+          <div class="td" style="font-size:7.5pt">
+            <p><b>Igreja de Lathander (Elturel):</b> A ordem que o treinou. Guardam visões sobre seu destino.</p>
+            <p><b>A Tribo Leonina:</b> Exilou-o, mas ainda são seu povo. Vínculos indiretos e não resolvidos.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIREITA: Magias -->
+      <div>
+        <span class="ds" style="margin-top:0;margin-bottom:4px">Conjuração — Paladino</span>
+
+        <div class="mi-row">
+          <div class="mib"><span class="miv">Carisma</span><span class="mil">Atributo Conjurador</span></div>
+          <div class="mib"><span class="miv">12</span><span class="mil">CD da Magia</span></div>
+          <div class="mib"><span class="miv">+4</span><span class="mil">Bônus Atq. Mágico</span></div>
+        </div>
+
+        <span class="ds" style="margin-bottom:4px">Espaços de Magia</span>
+        <div class="slots">
+          <div class="slb"><span class="slnv">Nível 1</span><span class="slqt">3</span><div class="sldots"><span class="sdot"></span><span class="sdot"></span><span class="sdot"></span></div></div>
+          <div class="slb off"><span class="slnv">Nível 2</span><span class="slqt">—</span></div>
+          <div class="slb off"><span class="slnv">Nível 3</span><span class="slqt">—</span></div>
+          <div class="slb off"><span class="slnv">Nível 4+</span><span class="slqt">—</span></div>
+        </div>
+
+        <div class="spsec">
+          <span class="spnv">Magias do Juramento da Vingança (sempre preparadas)</span>
+          <table class="spt">
+            <thead><tr><th>Nv.</th><th style="width:36%">Magia</th><th>Efeito</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><b>Perdição</b> <span class="cc">C</span></td><td>3 inimigos rolam −1d4 em ataques e salvaguardas. 1 min.</td></tr>
+              <tr><td>1</td><td><b>Marca do Caçador</b> <span class="cc">C</span></td><td>+1d6 dano em cada acerto no alvo marcado. Sempre o rastreia.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="spsec">
+          <span class="spnv">Magias Preparadas (3 / 3)</span>
+          <table class="spt">
+            <thead><tr><th>Nv.</th><th style="width:36%">Magia</th><th>Efeito</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><b>Duelo Compelido</b> <span class="cc">C</span></td><td>AB; alvo em 9m Sab CD 12 ou fica compelido a ficar perto de você; desv. em ataques contra outros. 1 min.</td></tr>
+              <tr><td>1</td><td><b>Curar Ferimentos</b></td><td>Toque; cura 1d8 + 2 PV em aliado.</td></tr>
+              <tr><td>1</td><td><b>Comando</b></td><td>Ação; alvo em 18m Sab CD 12 ou obedece 1 palavra (Aproxime/Fuja/Ajoelhe/Solte/Pare) por 1 turno.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hbb">
+          <div class="hbh">⚠ Traço Homebrew — A Bola de Pelo</div>
+          <div style="padding:2px 5px;font-size:7pt;color:#7c5000"><b>Gatilho:</b> Sua natureza felina te trai no início de cada batalha.</div>
+          <table class="hbt">
+            <thead><tr><th>Fase</th><th>Ação</th><th>Regra</th></tr></thead>
+            <tbody>
+              <tr><td><b>1. Início do combate</b></td><td>Ação Bônus</td><td>Role 1d20. Resultado ≤ 8 → começa a engasgar 🤢</td></tr>
+              <tr><td><b>2. Tentar cuspir</b></td><td>Ação</td><td>Role 1d20. Resultado ≥ 12 → expele e age normalmente.</td></tr>
+              <tr><td><b>3. Próximos turnos</b></td><td>Início do turno</td><td>Repita d20 ≥ 12. Enquanto falhar: <b>Incapacitado</b>.</td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:6pt;color:#7c5000;padding:2px 5px;font-family:sans-serif"><i>40% de chance de engasgar · 45% de cuspir por tentativa</i></p>
+        </div>
+
+        <div class="tb" style="margin-top:5px">
+          <div class="th">Notas Adicionais</div>
+          <div class="td" style="min-height:50px">
+            <input style="width:100%;border:none;border-bottom:1px solid var(--brd);background:transparent;font-family:inherit;font-size:7.5pt;margin-bottom:4px;display:block" type="text">
+            <input style="width:100%;border:none;border-bottom:1px solid var(--brd);background:transparent;font-family:inherit;font-size:7.5pt;display:block" type="text">
+          </div>
+        </div>
+
+      </div>
+    </div><!-- fim p2g -->
+  </div><!-- fim p2 -->
+</div><!-- fim pg2 -->
+
+</body>
+</html>

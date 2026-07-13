@@ -1,0 +1,8 @@
+node_modules/
+# banco SQLite gerado (recriavel com: npm run seed)
+server/dnd.db
+server/dnd.db-shm
+server/dnd.db-wal
+client/dist/
+.DS_Store
+*.log

@@ -1,0 +1,15 @@
+{
+  "name": "dnd-compact",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gerenciador compacto de fichas de D&D 5e (estilo D&D Beyond) para os personagens Biorn e Mato Verde, com API + frontend acessivel na LAN.",
+  "scripts": {
+    "install-all": "npm install --prefix server && npm install --prefix client",
+    "seed": "node --experimental-sqlite server/seed.js",
+    "build": "npm run build --prefix client",
+    "start": "node --experimental-sqlite server/server.js",
+    "dev:server": "node --experimental-sqlite --watch server/server.js",
+    "dev:client": "npm run dev --prefix client",
+    "setup": "npm run install-all && npm run seed && npm run build"
+  }
+}

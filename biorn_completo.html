@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha do Personagem - O Exilado Sagrado</title>
+    <style>
+        :root {
+            --bg-color: #f8fafc;
+            --text-main: #111827;
+            --text-muted: #4b5563;
+            --border-color: #e5e7eb;
+            --accent: #b91c1c; /* Druid Green Dark */
+            --accent-light: #ef4444;
+            --accent-bg: #fef2f2;
+            --sheet-bg: #ffffff;
+            --border-radius: 8px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Georgia', serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; font-size: 10pt; }
+            .sheet-container { box-shadow: none !important; border: none !important; }
+            .page-break { page-break-before: always; }
+        }
+
+        header {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background: var(--accent);
+            color: white;
+            border-bottom: 4px solid #14532d;
+        }
+
+        header h1 { margin: 0; font-size: 2.2rem; text-transform: uppercase; letter-spacing: 2px;}
+        header p { margin-top: 0.5rem; font-size: 1.1rem; color: #dcfce7; }
+
+        .btn-print {
+            background-color: var(--text-main);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            display: block;
+            margin: 1.5rem auto;
+            text-align: center;
+        }
+        .btn-print:hover { background-color: #1f2937; }
+
+        main { max-width: 1000px; margin: 0 auto; padding: 0 1rem; }
+
+        .sheet-container {
+            background: var(--sheet-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 2rem;
+            margin-bottom: 3rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* HEADER DA FICHA */
+        .char-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--accent);
+        }
+        .char-icon { font-size: 5rem; background: var(--accent-bg); padding: 10px; border-radius: 50%; border: 3px solid var(--accent); width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; }
+        .char-name { font-size: 2.5rem; margin: 0; color: var(--accent); font-family: 'Times New Roman', Times, serif; }
+        .char-desc { font-size: 1.2rem; color: var(--text-muted); font-weight: bold; }
+
+        /* COMBAT ROW (CA, Vida, etc) */
+        .combat-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 2rem;
+            justify-content: space-between;
+        }
+        .combat-box {
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            background: #f8fafc;
+        }
+        .combat-box.ac { border-color: #3b82f6; background: #eff6ff; }
+        .combat-box.hp { border-color: #ef4444; background: #fef2f2; }
+        .combat-box.speed { border-color: #eab308; background: #fefce8; }
+        .combat-title { display: block; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold;}
+        .combat-value { font-size: 1.8rem; font-weight: bold; color: var(--text-main); }
+
+        /* TWO COLUMN LAYOUT */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+        @media (max-width: 768px) { .grid-2col { grid-template-columns: 1fr; } }
+
+        /* ATRIBUTOS */
+        .stats-col { display: flex; flex-direction: column; gap: 10px; }
+        .stat-bar { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border-color); border-radius: 6px; padding: 8px 15px; background: #f9fafb; }
+        .stat-bar.main-stat { border-color: var(--accent); background: var(--accent-bg); border-width: 2px; }
+        .stat-name { font-weight: bold; color: var(--text-muted); width: 40px;}
+        .stat-score { font-size: 1.1rem; }
+        .stat-mod { font-size: 1.4rem; font-weight: bold; color: var(--accent); width: 40px; text-align: right;}
+
+        /* BOX PADRÃO */
+        .box {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .box h3 { margin-top: 0; color: var(--accent); font-size: 1.2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; font-family: 'Times New Roman', Times, serif; }
+        .box p { margin-top: 0; margin-bottom: 0.8rem; }
+        .box ul { margin: 0; padding-left: 1.2rem; }
+
+        /* TABELA D&D */
+        .dnd-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+        .dnd-table th {
+            background-color: var(--accent);
+            color: white;
+            text-align: left;
+            padding: 10px;
+            font-weight: bold;
+        }
+        .dnd-table td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .dnd-table tr:nth-child(even) { background-color: #f9fafb; }
+        .dnd-table tr:hover { background-color: var(--accent-bg); }
+
+        /* ALERTS E MAGIAS */
+        .choice-list {
+            list-style-type: none;
+            padding-left: 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 768px) { .choice-list { grid-template-columns: 1fr; } }
+        .choice-list li {
+            background: #f9fafb; border: 1px solid #ccc; padding: 12px; border-radius: 5px; display: flex; align-items: flex-start; gap: 10px;
+        }
+        .choice-list input { margin-top: 3px; transform: scale(1.3); cursor: pointer; }
+        .magic-school { font-size: 0.75rem; color: #888; display: block; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+        
+        .alert-box { background-color: #fef2f2; border-left: 5px solid #dc2626; padding: 1rem; margin-bottom: 2rem; border-radius: 4px; }
+        .alert-box h3 { margin-top: 0; color: #dc2626; margin-bottom: 0.5rem;}
+        
+    </style>
+</head>
+<body>
+    <header class="no-print" style="background: #b91c1c; border-bottom: 4px solid #7f1d1d;">
+        <h1>Ficha de Personagem D&D 5e</h1>
+        <p>O Exilado Sagrado — Paladino Leonino</p>
+        <button class="btn-print no-print" onclick="window.print()">🖨️ Imprimir Ficha</button>
+    </header>
+    <main class="container">
+<div class="sheet-container" style="border-color: #b91c1c;">
+            <!-- CABEÇALHO -->
+            <div class="char-header" style="border-bottom-color: #b91c1c;">
+                <div class="char-icon" style="border-color: #b91c1c; background: #fef2f2;">🦁⚔️</div>
+                <div>
+                    <h2 class="char-name" style="color: #b91c1c;">O Exilado Sagrado (Nome Provisório)</h2>
+                    <div class="char-desc">Leonin | Paladino (Nível 3)</div>
+                    <div class="char-desc" style="margin-top: 5px;">⚖️ Alinhamento: Neutro e Bom (Neutral Good)</div>
+                    <div class="char-desc" style="margin-top: 3px; font-size: 0.95rem;">📏 Altura: ~2,05m | ⚖️ Peso: ~130kg | 🐾 Tamanho: Médio</div>
+                </div>
+            </div>
+
+            <!-- COMBAT ROW -->
+            <div class="combat-row">
+                <div class="combat-box ac">
+                    <span class="combat-title">🛡️ Classe de Armadura</span>
+                    <span class="combat-value">16</span>
+                    <span style="display:block; font-size: 0.75rem; color: var(--text-muted);">(Cota de Malha, sem escudo)</span>
+                </div>
+                <div class="combat-box hp">
+                    <span class="combat-title">❤️ Pontos de Vida (Max)</span>
+                    <span class="combat-value">28</span>
+                    <span style="display:block; font-size: 0.7rem; color: #7f1d1d; margin-top: 5px;">(Nv 1: 10+CON. Nv 2 e 3: 6+CON)</span>
+                </div>
+                <div class="combat-box speed">
+                    <span class="combat-title">👟 Deslocamento</span>
+                    <span class="combat-value">10,5 m</span>
+                </div>
+                <div class="combat-box">
+                    <span class="combat-title">🎲 Iniciativa</span>
+                    <span class="combat-value">+0</span>
+                </div>
+                <div class="combat-box">
+                    <span class="combat-title">⭐ Proficiência</span>
+                    <span class="combat-value">+2</span>
+                </div>
+            </div>
+
+            <div class="grid-2col">
+                <!-- COLUNA ESQUERDA -->
+                <div class="stats-col">
+                    <div class="box" style="padding: 1rem;">
+                        <h3 style="margin-bottom: 1rem; border: none; color: #b91c1c;">Atributos Base</h3>
+                        <div class="stat-bar main-stat" style="border-color: #b91c1c; background: #fef2f2;"><span class="stat-name">FOR</span><span class="stat-score">16</span><span class="stat-mod" style="color: #b91c1c;">+3</span></div>
+                        <div class="stat-bar"><span class="stat-name">DES</span><span class="stat-score">10</span><span class="stat-mod">+0</span></div>
+                        <div class="stat-bar"><span class="stat-name">CON</span><span class="stat-score">14</span><span class="stat-mod">+2</span></div>
+                        <div class="stat-bar"><span class="stat-name">INT</span><span class="stat-score">8</span><span class="stat-mod">-1</span></div>
+                        <div class="stat-bar" style="border-color: #eab308; background: #fefce8;"><span class="stat-name">SAB</span><span class="stat-score">12</span><span class="stat-mod" style="color: #a16207;">+1 ⭐</span></div>
+                        <div class="stat-bar main-stat" style="border-color: #b91c1c; background: #fef2f2;"><span class="stat-name">CAR</span><span class="stat-score">15</span><span class="stat-mod" style="color: #b91c1c;">+2</span></div>
+                    </div>
+
+                    <div class="box" style="padding: 1rem;">
+                        <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #b91c1c;">🛡️ Salvaguardas</h3>
+                        <div style="font-size: 0.95rem;">
+                            <div style="display:flex; justify-content: space-between; margin-bottom: 3px;"><span>Força</span> <span>+3</span></div>
+                            <div style="display:flex; justify-content: space-between; margin-bottom: 3px;"><span>Destreza</span> <span>+0</span></div>
+                            <div style="display:flex; justify-content: space-between; margin-bottom: 3px;"><span>Constituição</span> <span>+2</span></div>
+                            <div style="display:flex; justify-content: space-between; margin-bottom: 3px;"><span>Inteligência</span> <span>-1</span></div>
+                            <div style="display:flex; justify-content: space-between; margin-bottom: 3px; font-weight: bold; color: #b91c1c;"><span>Sabedoria 🟢</span> <span>+3</span></div>
+                            <div style="display:flex; justify-content: space-between; margin-bottom: 3px; font-weight: bold; color: #b91c1c;"><span>Carisma 🟢</span> <span>+4</span></div>
+                        </div>
+                    </div>
+
+                    <div class="box" style="padding: 1rem;">
+                        <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 5px; color: #b91c1c;">🎓 Perícias (Skills)</h3>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: -5px;">🟢 = Com Proficiência (+2) | Antecedente: Soldado</p>
+                        <div style="font-size: 0.9rem;">
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Acrobacia (Des)</span> <span>+0</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Arcanismo (Int)</span> <span>-1</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0; font-weight: bold; color: #b91c1c;"><span>Atletismo (For) 🟢</span> <span>+5</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Atuação (Car)</span> <span>+2</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Enganação (Car)</span> <span>+2</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Furtividade (Des) ⚠️</span> <span>+0</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>História (Int)</span> <span>-1</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0; font-weight: bold; color: #b91c1c;"><span>Intimidação (Car) 🟢</span> <span>+4</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Intuição (Sab)</span> <span>+1</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Investigação (Int)</span> <span>-1</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Lidar com Animais (Sab)</span> <span>+1</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Medicina (Sab)</span> <span>+1</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Natureza (Int)</span> <span>-1</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0; font-weight: bold; color: #b91c1c;"><span>Percepção (Sab) 🟢</span> <span>+3</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Persuasão (Car)</span> <span>+2</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Prestidigitação (Des)</span> <span>+0</span></div>
+                            <div style="display:flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding: 3px 0;"><span>Religião (Int)</span> <span>-1</span></div>
+                            <div style="display:flex; justify-content: space-between; padding: 3px 0; font-weight: bold; color: #b91c1c;"><span>Sobrevivência (Sab) 🟢</span> <span>+3</span></div>
+                        </div>
+                    </div>
+
+                    <div class="box" style="border-color: #fca5a5; background: #fef2f2;">
+                        <h3 style="color: #b91c1c; border-color: #fca5a5;">Magia Divina</h3>
+                        <p><strong>Atributo:</strong> Carisma</p>
+                        <p><strong>CD da Magia:</strong> 12</p>
+                        <p><strong>Bônus de Ataque Mágico:</strong> +4</p>
+                    </div>
+                </div>
+
+                <!-- COLUNA DIREITA -->
+                <div>
+                    <div class="box">
+                        <h3 style="color: #b91c1c;">⚖️ Alinhamento, Personalidade e Lore</h3>
+
+                        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                            <strong>⚖️ Alinhamento: Neutro e Bom (Neutral Good)</strong>
+                            <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Faz o que é certo, do seu jeito. Não segue leis dos homens nem o caos — segue o que Lathander colocou em seu coração.</p>
+                        </div>
+
+                        <div style="background: #fdf4ff; border: 1px solid #e9d5ff; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                            <strong>🦁 Aparência</strong>
+                            <p style="margin: 5px 0 0 0;"><strong>Altura:</strong> 2,20 m &nbsp;·&nbsp; <strong>Peso:</strong> 120 kg &nbsp;·&nbsp; <strong>Olhos:</strong> Azuis</p>
+                            <p style="margin: 5px 0 0 0;">Leonin de porte colossal, com juba grande e reluzente que emoldura um rosto de predador. Sua estatura e massa intimidam antes mesmo de ele falar.</p>
+                        </div>
+
+                        <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                            <strong>🎭 Traços de Personalidade</strong>
+                            <p style="margin: 5px 0 0 0; font-style: italic;">"Sou orgulhoso e imponente — fui feito para intimidar. Mas por baixo da juba e da armadura, ainda sou um gato nervoso que engasga com bola de pelo no pior momento possível."</p>
+                            <p style="margin: 5px 0 0 0; font-style: italic;">"Não suporto figuras de autoridade arrogantes. Se alguém se acha mais poderoso do que eu, meu primeiro instinto é humilhá-lo com uma peça ou engano."</p>
+                        </div>
+
+                        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                            <strong>💡 Ideais</strong>
+                            <p style="margin: 5px 0 0 0;"><strong>Expurgo:</strong> Os mortos-vivos são uma abominação contra o ciclo natural da vida. Lathander me escolheu para purgar essa escuridão. Os fins justificam os meios.</p>
+                            <p style="margin: 5px 0 0 0;"><strong>Justiça Implacável:</strong> Não existe piedade para quem suja o mundo com trevas. Se proteger um inocente significar deixar o culpado escapar, eu persigo o culpado.</p>
+                        </div>
+
+                        <div style="background: #fefce8; border: 1px solid #fde68a; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                            <strong>🔗 Vínculos</strong>
+                            <p style="margin: 5px 0 0 0;">🦁 <strong>A Tribo:</strong> Fui exilado porque ouvi a voz de um deus. Meu povo odeia e rejeita deuses — leões confiam nas garras, não nos céus. Parte de mim ainda quer provar que estavam errados sobre mim.</p>
+                            <p style="margin: 5px 0 0 0;">☀️ <strong>Lathander:</strong> O Senhor da Manhã sussurrou em minha mente desde filhote. A Igreja de Elturel me acolheu, treinou, e deu propósito. Meu espadão é um presente divino.</p>
+                            <p style="margin: 5px 0 0 0;">⚔️ <strong>O Espadão Sagrado:</strong> Esta lâmina é tudo que me resta do treinamento em Elturel. Ela é meu juramento em forma de aço.</p>
+                        </div>
+
+                        <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                            <strong>⚠️ Fraquezas (Defeitos)</strong>
+                            <p style="margin: 5px 0 0 0;">🎭 <strong>Enganador compulsivo:</strong> Não consigo resistir a pregar peças em pessoas que se julgam superiores. Mesmo quando é perigoso.</p>
+                            <p style="margin: 5px 0 0 0;">🤢 <strong>Nervosismo felino:</strong> Apesar de toda minha imponência, engasgo com uma maldita bola de pelo no início de cada batalha.</p>
+                            <p style="margin: 5px 0 0 0;">😤 <strong>Rigidez moral:</strong> Meu senso de 'certo' é rígido e inflexível. Não é baseado em bondade, é baseado no meu código.</p>
+                        </div>
+
+                        <div style="border-top: 1px solid #e5e7eb; padding-top: 12px;">
+                            <strong>📜 História</strong>
+                            <p style="margin: 5px 0 0 0;">Cresceu em uma tribo de guerreiros Leoninos que odeiam e rejeitam a adoração a deuses. Desde filhote, Lathander sussurrava em sua mente, escolhendo-o para uma cruzada implacável: expurgar a abominação dos Mortos-Vivos. Ao aceitar seu destino, abandonou a tribo e viajou até Elturel, a Cidade Sagrada. A igreja de Lathander já o aguardava, guiada por visões proféticas. Lá foi treinado, canalizou a sua vingança num propósito divino, e aprendeu o uso do Espadão sagrado.</p>
+                        </div>
+                    </div>
+
+                    <div class="box">
+                        <h3 style="color: #b91c1c;">Traços da Espécie: Leonin</h3>
+                        <ul>
+                            <li><strong>Rugido Assustador (Ação Bônus):</strong> Uma vez por descanso, você pode dar um rugido terrível. Inimigos a até 3m devem passar num teste de Sabedoria ou ficarão <i>Amedrontados</i>.</li>
+                            <li><strong>Garras Formidáveis:</strong> Suas garras são armas naturais (1d4 + FOR de dano cortante).</li>
+                            <li><strong>Visão no Escuro:</strong> 18 metros.</li>
+                            <li><strong>Deslocamento Rápido:</strong> Diferente dos humanos, leões andam 10,5m por turno.</li>
+                        </ul>
+                    </div>
+
+                    <div class="box" style="border-left: 4px solid #eab308; border-color: #eab308; background: #fefce8;">
+                        <h3 style="color: #a16207; border-color: #fde68a;">⚠️ Fraqueza: Bola de Pelo (Homebrew)</h3>
+                        <p><strong>Gatilho:</strong> Apesar de forte e imponente, o Exilado fica <strong>nervoso no início de cada batalha</strong>. Sua natureza felina o trai nos piores momentos.</p>
+                        <table class="dnd-table" style="font-size: 0.9rem;">
+                            <thead>
+                                <tr style="background-color: #a16207;">
+                                    <th>Fase</th>
+                                    <th>Ação</th>
+                                    <th>Regra</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>1. Início do Combate</strong></td>
+                                    <td>Ação Bônus</td>
+                                    <td>Role 1d20. Se tirar <strong>8 ou menos</strong>, você começa a engasgar com uma bola de pelo! 🤢</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>2. Tentar Cuspir (mesmo turno)</strong></td>
+                                    <td>Ação</td>
+                                    <td>Pode usar sua <strong>Ação</strong> para tentar cuspir: role 1d20, precisa tirar <strong>12 ou mais</strong> para conseguir.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>3. Falhou? Próximo turno</strong></td>
+                                    <td>Início do turno</td>
+                                    <td>Se não cuspiu, no início do próximo turno <strong>deve</strong> rolar 1d20 de novo (precisa 12+). Enquanto não cuspir, o personagem fica <strong>incapacitado</strong> tentando expelir a bola.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>4. Sucesso!</strong></td>
+                                    <td>—</td>
+                                    <td>Ao tirar 12+ no d20, a bola sai e o personagem age normalmente. 😮‍💨</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="font-size: 0.85rem; color: #92400e; margin-top: 10px;"><em>🎲 Probabilidades: 40% de chance de engasgar (8/20). Depois, 45% de chance de cuspir por tentativa (9/20). Na pior das hipóteses, pode perder 1-2 turnos inteiros!</em></p>
+                    </div>
+
+                    <div class="box">
+                        <h3 style="color: #b91c1c;">Características de Classe: Paladino</h3>
+                        <ul>
+                            <li><strong>Sentido Divino (Divine Sense):</strong> Consegue detectar fortes presenças do mal (mortos-vivos, demônios) e do bem (celestiais) próximos.</li>
+                            <li><strong>Cura Pelas Mãos (Lay on Hands):</strong> Você tem uma reserva mística de 15 Pontos de Vida (Nível x 5). Pode tocar criaturas e gastar esses pontos para curá-las, ou gastar 5 pontos de uma vez para curar uma doença/veneno.</li>
+                            <li><strong>Estilo de Luta: Armas Grandes:</strong> Quando você rola um "1" ou "2" no dano com armas de duas mãos (como seu Espadão 2d6), você rola o dado de novo e fica com o novo resultado. Maximiza brutalmente o dano médio.</li>
+                            <li><strong>Destruição Divina (Divine Smite):</strong> Ao acertar um ataque corpo a corpo, você pode gastar 1 Espaço de Magia de Nível 1 para causar <strong>+2d8 de Dano Radiante extra</strong>. Se o alvo for um Morto-Vivo (como zumbis e vampiros) ou Corruptor, o dano aumenta para <strong>+3d8</strong>!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="box">
+                <h3 style="color: #b91c1c;">🎒 Inventário e Gastos (Orçamento: 50 PO)</h3>
+                <p style="margin-top: -10px; font-size: 0.9rem; color: var(--text-muted);"><i>Nota de compra: O Espadão é a arma mais letal (e cara) do jogo (50 PO só ele!). Para termos dinheiro para caçar vampiros e não andarmos nus, assumimos que a Igreja te deu o Espadão Sagrado da sua ordem de graça como presente pelo Juramento. E usamos as 50 PO para comprar a Armadura e o Kit de Caçador!</i></p>
+                <table class="dnd-table">
+                    <thead>
+                        <tr style="background-color: #b91c1c;">
+                            <th>Item Comprado</th>
+                            <th>Custo</th>
+                            <th>Dano / Defesa</th>
+                            <th>Propriedades & Notas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Cota de Anéis (Ring Mail)</strong></td>
+                            <td>30 PO</td>
+                            <td>CA 14</td>
+                            <td>Armadura pesada rudimentar. (Tem desvantagem em Furtividade). Você é o "tank" de linha de frente.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Espadão (Greatsword)</strong></td>
+                            <td><i>Presente</i></td>
+                            <td>2d6 + 3 Cortante</td>
+                            <td><strong>Pesada, Duas Mãos.</strong> A máquina de moer vampiros. Dano máximo brutal com a <i>Destruição Divina</i>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Símbolo Sagrado</strong></td>
+                            <td>5 PO</td>
+                            <td>Foco Mágico</td>
+                            <td>O emblema da sua Deusa (como um pingente ou pintado na manopla) para conjurar magias Paladinas.</td>
+                        </tr>
+
+                        <tr>
+                            <td><strong>Roupas de Frio Severo</strong></td>
+                            <td>10 PO</td>
+                            <td>Sobrevivência</td>
+                            <td>Casacos pesados de pele por cima da armadura. Evita Exaustão em regiões gélidas ou montanhas.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Estacas de Madeira (5) e Malho</strong></td>
+                            <td>1 PO</td>
+                            <td>Acessório</td>
+                            <td>Se um vampiro "morrer" ele vira névoa. Você precisa cravar a estaca no coração dele quando ele for para o caixão.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Kit de Curandeiro</strong></td>
+                            <td>5 PO</td>
+                            <td>10 Usos</td>
+                            <td>Para estabilizar aliados morrendo no chão rapidamente (Não usa magia).</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Rações (Viajante)</strong></td>
+                            <td>2 PO</td>
+                            <td>Comida</td>
+                            <td>Comida militar seca para aguentar 4 dias viajando caçando monstros.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="font-size: 0.9rem; color: #b91c1c; margin-top: 10px; font-weight: bold;">
+                    Restou: -3 PO (Passamos do orçamento! Como a Pederneira e Saco de dormir iam faltar, deixei sem. A igreja banca o Espadão).
+                </p>
+            </div>
+
+            <!-- CARACTERÍSTICAS DA SUBCLASSE: JURAMENTO -->
+            <div class="box" style="border-left: 4px solid #b91c1c;">
+                <h3 style="color: #b91c1c;">🐺 Subclasse Definida: Juramento da Vingança</h3>
+                <p>Para um Leonino exilado com uma personalidade punitiva, focado em purgar seus inimigos a qualquer custo ("os fins justificam os meios"), o <strong>Juramento da Vingança</strong> é a única escolha lógica e a mais mortal.</p>
+                <p>Neste Juramento, não existe piedade para com as Sombras. Você abdicou de proteger os puros se isso significar deixar o culpado escapar. A sua função é o Dano Direto e a perseguição.</p>
+                <ul>
+                    <li><strong>Canalizar Divindade: Inimizade Jurada (Vow of Enmity):</strong> Como Ação Bônus, você marca uma criatura em até 3 metros de você. Pelos próximos 1 minuto (ou até a criatura morrer), você tem <strong>Vantagem em TODOS os ataques</strong> contra ela. Perfeito para usar no Chefe da masmorra ou em um lorde Vampiro e nunca mais errar um Espadão com Destruição Divina nele.</li>
+                    <li><strong>Canalizar Divindade: Abjurar Inimigo (Abjure Enemy):</strong> Como Ação, você ergue o Símbolo de Lathander e aterra a mente de um inimigo. O alvo fica paralisado de medo, com o deslocamento reduzido a 0. Se for um Morto-Vivo, ele tem Desvantagem para resistir!</li>
+                </ul>
+            </div>
+
+            <!-- MAGIAS DO PALADINO -->
+            <div class="page-break"></div>
+            
+            <h2 class="section-title" style="background-color: #b91c1c;">✨ Magias do Paladino (Nível 3)</h2>
+            <div class="box">
+                <p>O Paladino canaliza sua magia não através de estudo, mas de sua <strong>Força de Vontade e Carisma</strong>. Suas magias misturam curas rápidas, auras de proteção e feitiços que incendeiam a espada (Smites).</p>
+                
+                <h4 style="color: #b91c1c; border-bottom: 1px solid #ccc;">Regras de Conjuração</h4>
+                <ul>
+                    <li><strong>Espaços de Magia (Mana):</strong> Você possui <strong>3 Espaços de Magia de Nível 1</strong>.</li>
+                    <li><strong>Lembrete do Espadão:</strong> Lembre-se de que a principal forma de usar esses 3 espaços não é conjurando magias normais, mas sim "queimando-os" no momento que você acerta um golpe para usar a <strong>Destruição Divina (+2d8 dano extra)</strong>!</li>
+                </ul>
+
+                <h4 style="color: #b91c1c; border-bottom: 1px solid #ccc; margin-top: 2rem;">Magias do Juramento da Vingança (Sempre Preparadas)</h4>
+                <p>Você nunca precisa se lembrar de prepará-las. Lathander te dá essas magias permanentemente:</p>
+                <ul>
+                    <li><strong>Perdição (Bane):</strong> Diminui o ataque e os testes de resistência de até 3 inimigos (eles rolam 1d4 a menos).</li>
+                    <li><strong>Marca do Caçador (Hunter's Mark):</strong> Marca mágica no alvo. Você causa +1d6 de dano extra em TODO acerto de espada nele e ele nunca conseguirá se esconder de você.</li>
+                </ul>
+
+                <h4 style="color: #b91c1c; border-bottom: 1px solid #ccc; margin-top: 2rem;">Suas Magias Diárias Escolhidas (Preparadas)</h4>
+                <p>Você pode preparar um número de magias igual ao seu Carisma (+2) + Metade do seu nível arredondado para baixo (1). <strong>Total: 3 Magias.</strong> Aqui estão as 3 recomendações perfeitas para você:</p>
+                <ul>
+                    <li><strong>1. Destruição Colérica (Wrathful Smite):</strong> Como Ação Bônus, sua arma emana uma energia psíquica sombria. O próximo acerto causa <strong>+1d6 de Dano Psíquico extra</strong> e o alvo deve passar num teste de Sabedoria ou fica <strong>Amedrontado</strong> de você (Desvantagem em ataques e não pode se aproximar). Perfeito para o Vingador que aterroriza seus inimigos!</li>
+                    <li><strong>2. Curar Ferimentos (Cure Wounds):</strong> Toca em um aliado e gasta magia para curar 1d8 + 2 PV. Bom para não gastar toda a sua "Cura Pelas Mãos".</li>
+                    <li><strong>3. Proteção contra o Bem e o Mal:</strong> Uma criatura (você ou aliado) fica protegida. Mortos-vivos, fadas, diabos e elementais atacam você com DESVANTAGEM e não podem possuir sua mente. Absurdo contra hordas de zumbis!</li>
+                </ul>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- GUIA DE LEVEL-UP: NÍVEL 4 ao 8 -->
+            <!-- ========================================== -->
+            <div class="page-break"></div>
+
+            <h2 class="section-title" style="background-color: #7c2d12; padding: 1rem; color: white; text-align: center; border-radius: 8px; font-family: 'Times New Roman', Times, serif; letter-spacing: 2px;">
+                📜 Guia de Progressão — Nível 4 ao 8
+            </h2>
+            <p style="text-align: center; color: var(--text-muted); margin-bottom: 2rem; font-style: italic;">Siga cada card na ordem. Ao subir de nível, marque os passos como feitos!</p>
+
+            <!-- ===== NÍVEL 4 ===== -->
+            <div class="box" style="border-left: 6px solid #dc2626; border-color: #fca5a5; background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);">
+                <h3 style="color: #dc2626; font-size: 1.4rem; border-bottom: 2px solid #dc2626; padding-bottom: 8px;">
+                    ⬆️ NÍVEL 4 — Aumento de Atributo
+                </h3>
+
+                <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>🎲 Passo 1: Pontos de Vida</strong>
+                    <p style="margin: 5px 0 0 0;">Role <strong>1d10 + 2 (CON)</strong> e adicione ao seu HP máximo. <em>(Ou use a média fixa: <strong>6 + 2 = 8 PV</strong>)</em></p>
+                    <p style="margin: 5px 0 0 0; color: #991b1b;">📊 HP atual: <strong>28</strong> → Novo HP: <strong>36</strong> (se usar média)</p>
+                </div>
+
+                <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>⭐ Passo 2: Aumento de Atributo (ASI) ou Talento (Feat)</strong>
+                    <p style="margin: 5px 0 0 0;">Você ganha <strong>uma</strong> das opções abaixo:</p>
+                    <ul style="margin: 8px 0;">
+                        <li><strong>Opção A:</strong> +2 em um atributo (ex: FOR 16 → 18, mod +3 → +4)</li>
+                        <li><strong>Opção B:</strong> +1 em dois atributos diferentes (ex: CAR 15→16 e FOR 16→17)</li>
+                        <li><strong>Opção C:</strong> Pegar um Talento (Feat) — ex: Sentinel, Great Weapon Master, Ritual Caster</li>
+                    </ul>
+                    <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 4px; padding: 10px; margin-top: 8px;">
+                        <strong>💡 Recomendação para o Exilado:</strong>
+                        <p style="margin: 5px 0 0 0;"><strong>Opção B: +1 CAR (15→16, mod +2→+3) e +1 FOR (16→17)</strong></p>
+                        <p style="margin: 3px 0 0 0; font-size: 0.9rem;">O CAR está em 15 (ímpar = desperdiçado). Colocar +1 faz o mod subir de +2 para +3. Isso melhora: CD da Magia (12→13), Bônus de Ataque Mágico (+4→+5), Salvaguarda de Carisma (+4→+5), Intimidação (+4→+5), Persuasão (+2→+3), e quantidade de magias preparadas (3→4)!</p>
+                    </div>
+                </div>
+
+                <div style="background: #fef2f2; border: 1px solid #fca5a5; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>📖 Passo 3: Magias Preparadas</strong>
+                    <p style="margin: 5px 0 0 0;">Se CAR subiu para +3: agora pode preparar <strong>CAR (+3) + metade do nível (2) = 5 magias</strong> por dia (antes eram 3).</p>
+                    <p style="margin: 5px 0 0 0;">Espaços de Magia: continuam <strong>3 de Nível 1</strong> (sem mudança).</p>
+                </div>
+
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 12px;">
+                    <strong>✅ Checklist Nível 4:</strong>
+                    <ul style="margin: 5px 0; list-style: none; padding-left: 5px;">
+                        <li>☐ Rolei HP (ou usei média +8) → Novo HP: ___</li>
+                        <li>☐ Escolhi ASI ou Talento</li>
+                        <li>☐ Atualizei modificadores, perícias e salvaguardas afetados</li>
+                        <li>☐ Atualizei magias preparadas (se CAR mudou)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- CATÁLOGO DE TALENTOS -->
+            <div class="box" style="border: 2px solid #7c3aed; background: linear-gradient(135deg, #f5f3ff 0%, #faf5ff 100%);">
+                <h3 style="color: #7c3aed; font-size: 1.3rem; border-bottom: 2px solid #7c3aed; padding-bottom: 8px;">
+                    🎓 Catálogo de Talentos (Feats) — Referência para Nível 4 e 8
+                </h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">Em vez de ASI, você pode pegar um Talento. Aqui estão os mais relevantes para o Exilado, ordenados por poder.</p>
+
+                <h4 style="color: #dc2626; margin-top: 15px; margin-bottom: 8px;">🏆 Tier S — Os Melhores para Este Build</h4>
+                <table class="dnd-table" style="font-size: 0.88rem;">
+                    <thead><tr style="background-color: #7c3aed;"><th style="width:25%;">Talento</th><th>Resumo</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Great Weapon Master</strong><br><em>(Mestre de Armas Grandes)</em></td>
+                            <td>
+                                <strong>Efeito 1:</strong> Quando você critar ou matar alguém, ganha um <strong>ataque corpo a corpo extra como Ação Bônus</strong>.<br>
+                                <strong>Efeito 2:</strong> Antes de atacar, pode escolher levar <strong>-5 no ataque</strong> para ganhar <strong>+10 de DANO</strong>.<br>
+                                <em style="color: #991b1b;">💡 Combo: Use Inimizade Jurada (vantagem) para compensar o -5. Espadão 2d6+3+10 = média de 20 de dano por ACERTO. Devastador.</em>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Sentinel</strong><br><em>(Sentinela)</em></td>
+                            <td>
+                                <strong>Efeito 1:</strong> Quando acerta ataque de oportunidade, o deslocamento do inimigo cai para <strong>0</strong> (ele para no lugar).<br>
+                                <strong>Efeito 2:</strong> Inimigos que atacam seus aliados (e não você) provocam seu ataque de oportunidade.<br>
+                                <strong>Efeito 3:</strong> Criaturas que usam Disengage ainda provocam seu ataque de oportunidade.<br>
+                                <em style="color: #991b1b;">💡 Combo insano com Perseguidor Implacável (nv7): acerta oportunidade → inimigo para → você se move de graça. Controle total.</em>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fey Touched</strong><br><em>(Tocado pelas Fadas)</em></td>
+                            <td>
+                                <strong>+1 em CAR</strong> (15→16, mod +2→+3!). Ganha <strong>Passo Nebuloso (Misty Step)</strong> 1x/dia grátis + 1 magia de 1º nível de Adivinhação ou Encantamento (ex: Bless, Hex, Command).<br>
+                                <em style="color: #991b1b;">💡 Perfeito porque resolve o CAR ímpar E dá teleporte grátis. Meio-talento que faz tudo.</em>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="color: #ea580c; margin-top: 20px; margin-bottom: 8px;">🥈 Tier A — Ótimos</h4>
+                <table class="dnd-table" style="font-size: 0.88rem;">
+                    <thead><tr style="background-color: #ea580c;"><th style="width:25%;">Talento</th><th>Resumo</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Lucky</strong><br><em>(Sortudo)</em></td>
+                            <td>
+                                Ganha <strong>3 Pontos de Sorte por dia</strong>. Pode re-rolar qualquer d20 de ataque, salvaguarda ou teste de habilidade. Também pode forçar re-rolagem de ataque inimigo contra você.<br>
+                                <em style="color: #9a3412;">💡 O talento mais versátil do jogo. Sempre útil, nunca desperdiçado.</em>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Resilient (CON)</strong><br><em>(Resiliente)</em></td>
+                            <td>
+                                <strong>+1 em CON</strong> (14→15) + <strong>proficiência em Salvaguarda de Constituição</strong>. Isso ajuda MUITO a manter concentração em magias como Marca do Caçador, Destruição Colérica, etc.<br>
+                                <em style="color: #9a3412;">💡 Paladinos dependem de concentração. Falhar = perder a magia. Este talento reduz muito essa chance.</em>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Alert</strong><br><em>(Alerta)</em></td>
+                            <td>
+                                <strong>+5 na Iniciativa</strong>. Não pode ser surpreendido. Inimigos invisíveis não ganham vantagem contra você.<br>
+                                <em style="color: #9a3412;">💡 Com DES +0, sua iniciativa é péssima. Este talento resolve isso. Agir primeiro = Smite primeiro.</em>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Shadow Touched</strong><br><em>(Tocado pelas Sombras)</em></td>
+                            <td>
+                                <strong>+1 em CAR</strong> (15→16, mod +2→+3!). Ganha <strong>Invisibilidade</strong> 1x/dia grátis + 1 magia de 1º nível de Ilusão ou Necromancia.<br>
+                                <em style="color: #9a3412;">💡 Mesma lógica do Fey Touched: resolve o CAR ímpar. Invisibilidade é ótima para emboscadas.</em>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ritual Caster</strong><br><em>(Conjurador Ritual)</em></td>
+                            <td>
+                                Aprende 2 rituais da lista do Mago (ex: <strong>Invocar Familiar</strong> + Detectar Magia). Pode aprender mais copiando pergaminhos.<br>
+                                <em style="color: #9a3412;">💡 Finalmente seu familiar! Um corvo espião ou coruja batedora sem gastar mana.</em>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4 style="color: #ca8a04; margin-top: 20px; margin-bottom: 8px;">🥉 Tier B — Bons/Situacionais</h4>
+                <table class="dnd-table" style="font-size: 0.88rem;">
+                    <thead><tr style="background-color: #ca8a04;"><th style="width:25%;">Talento</th><th>Resumo</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Tough</strong><br><em>(Resistente)</em></td>
+                            <td><strong>+2 HP por nível</strong> (retroativo!). No nível 4 = +8 HP extra. No nível 8 = +16 HP extra. Puro tank.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Inspiring Leader</strong><br><em>(Líder Inspirador)</em></td>
+                            <td>Após um descanso curto, faz um discurso e dá <strong>PV temporários</strong> (nível + CAR mod) para até 6 aliados. Com CAR +3 e nível 4 = 7 PV temp para cada aliado!</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mage Slayer</strong><br><em>(Assassino de Magos)</em></td>
+                            <td>Quando um inimigo conjura magia perto de você, pode fazer ataque de oportunidade. Inimigos têm desvantagem em concentração. Bom contra necromantes e liches.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Slasher</strong><br><em>(Cortador)</em></td>
+                            <td><strong>+1 FOR ou DES.</strong> Ao causar dano cortante (Espadão!), reduz o deslocamento do alvo em 3m. Ao criticar, o alvo ataca com desvantagem até o próximo turno.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Magic Initiate</strong><br><em>(Iniciado em Magia)</em></td>
+                            <td>Escolha a lista de outra classe: ganha <strong>2 truques + 1 magia de 1º nível</strong> (1x/dia). Ex: Lista do Mago → Invocar Familiar + truques úteis.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Charger</strong><br><em>(Investidor)</em></td>
+                            <td>Quando usa Dash, pode fazer 1 ataque corpo a corpo como Ação Bônus com <strong>+5 de dano</strong>. Ou pode empurrar o alvo 3m. Temático pra um leão que corre e pula no inimigo.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mobile</strong><br><em>(Ágil)</em></td>
+                            <td><strong>+3m de deslocamento.</strong> Dash ignora terreno difícil. Quando ataca um inimigo, ele não pode fazer ataque de oportunidade contra você naquele turno (mesmo se errar).</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="background: #ede9fe; border: 1px solid #c4b5fd; border-radius: 6px; padding: 12px; margin-top: 15px;">
+                    <strong>🎯 Resumo Rápido — O que pegar em cada nível?</strong>
+                    <p style="margin: 8px 0 3px 0;"><strong>Nível 4:</strong> <strong>Fey Touched</strong> (resolve CAR ímpar + teleporte grátis) ou <strong>Great Weapon Master</strong> (+10 dano bruto)</p>
+                    <p style="margin: 3px 0 0 0;"><strong>Nível 8:</strong> O que não pegou no 4! Ou <strong>Sentinel</strong> para controle absoluto do campo de batalha.</p>
+                </div>
+            </div>
+
+            <!-- ===== NÍVEL 5 ===== -->
+            <div class="box" style="border-left: 6px solid #ea580c; border-color: #fed7aa; background: linear-gradient(135deg, #fff7ed 0%, #ffffff 100%);">
+                <h3 style="color: #ea580c; font-size: 1.4rem; border-bottom: 2px solid #ea580c; padding-bottom: 8px;">
+                    ⬆️ NÍVEL 5 — Ataque Extra! (POWER SPIKE 🔥)
+                </h3>
+                <p style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 4px; padding: 10px; font-weight: bold; color: #9a3412;">
+                    🚨 Este é o nível mais importante do Paladino! Você recebe o Ataque Extra e magias de 2º nível. Seu poder de combate praticamente DOBRA.
+                </p>
+
+                <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>🎲 Passo 1: Pontos de Vida</strong>
+                    <p style="margin: 5px 0 0 0;">Role <strong>1d10 + 2</strong> (ou média: +8). HP: <strong>36 → 44</strong></p>
+                </div>
+
+                <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>⭐ Passo 2: Bônus de Proficiência sobe! (+2 → +3)</strong>
+                    <p style="margin: 5px 0 0 0;">Isso muda <strong>TUDO</strong> que usa proficiência:</p>
+                    <table class="dnd-table" style="font-size: 0.85rem; margin-top: 8px;">
+                        <thead><tr style="background-color: #ea580c;"><th>O que muda</th><th>Antes (+2)</th><th>Agora (+3)</th></tr></thead>
+                        <tbody>
+                            <tr><td>Bônus de Ataque (Espadão)</td><td>+5</td><td><strong>+6</strong> (ou +7 se FOR subiu)</td></tr>
+                            <tr><td>Bônus de Ataque Mágico</td><td>+4</td><td><strong>+5</strong> (ou +6 se CAR subiu)</td></tr>
+                            <tr><td>CD da Magia</td><td>12</td><td><strong>13</strong> (ou 14 se CAR subiu)</td></tr>
+                            <tr><td>Salvaguardas proficientes</td><td>Todas +2</td><td>Todas <strong>+3</strong></td></tr>
+                            <tr><td>Perícias proficientes</td><td>Todas +2</td><td>Todas <strong>+3</strong></td></tr>
+                            <tr><td>Cura Pelas Mãos</td><td>20 PV (nv4×5)</td><td><strong>25 PV</strong> (nv5×5)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="background: #fef2f2; border: 2px solid #dc2626; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>⚔️ Passo 3: ATAQUE EXTRA (Extra Attack)</strong>
+                    <p style="margin: 5px 0 0 0;">A partir de agora, quando você usa a ação de Ataque, pode atacar <strong>DUAS VEZES</strong> em vez de uma!</p>
+                    <p style="margin: 5px 0 0 0; font-size: 0.9rem; color: #991b1b;"><strong>Impacto:</strong> Antes você fazia 1 ataque de Espadão (2d6+3). Agora faz 2! E pode usar Destruição Divina em CADA acerto separadamente. Combo mortal: 2 ataques de espadão + 2 Smites = carnificina absoluta.</p>
+                </div>
+
+                <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>🔮 Passo 4: Magias de 2º Nível desbloqueadas!</strong>
+                    <p style="margin: 5px 0 0 0;">Seus espaços de magia agora são:</p>
+                    <ul style="margin: 5px 0;">
+                        <li><strong>4 Espaços de Nível 1</strong> (era 3)</li>
+                        <li><strong>2 Espaços de Nível 2</strong> (NOVO!)</li>
+                    </ul>
+                    <p style="margin: 5px 0 0 0; font-size: 0.9rem;">💡 Usar Destruição Divina com slot de 2º nível causa <strong>3d8</strong> de dano radiante (em vez de 2d8). Contra mortos-vivos: <strong>4d8</strong>!</p>
+                </div>
+
+                <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>📜 Passo 5: Novas Magias do Juramento (Automáticas)</strong>
+                    <p style="margin: 5px 0 3px 0; font-size: 0.9rem;">O Juramento da Vingança te dá mais 2 magias sempre preparadas:</p>
+                    <ul style="margin: 5px 0;">
+                        <li><strong>Imobilizar Pessoa (Hold Person):</strong> Paralisa um humanoide. Enquanto paralisado, qualquer ataque corpo a corpo dentro de 1,5m é <strong>CRÍTICO AUTOMÁTICO</strong>. Combo: Paralisa → Espadão com Smite = dano insano!</li>
+                        <li><strong>Passo Nebuloso (Misty Step):</strong> Como Ação Bônus, se teleporta 9 metros. Perseguição, fuga, reposicionamento — perfeito pro Vingador que nunca deixa a presa escapar.</li>
+                    </ul>
+                </div>
+
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 12px;">
+                    <strong>✅ Checklist Nível 5:</strong>
+                    <ul style="margin: 5px 0; list-style: none; padding-left: 5px;">
+                        <li>☐ Rolei HP (ou usei média +8) → Novo HP: ___</li>
+                        <li>☐ Atualizei Bônus de Proficiência para +3</li>
+                        <li>☐ Recalculei TODAS as perícias, salvaguardas e ataques</li>
+                        <li>☐ Anotei: Ataque Extra (2 ataques por turno)</li>
+                        <li>☐ Anotei novos espaços de magia (4 de Nv1, 2 de Nv2)</li>
+                        <li>☐ Adicionei Imobilizar Pessoa e Passo Nebuloso às magias</li>
+                        <li>☐ Atualizei Cura Pelas Mãos para 25 PV</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ===== NÍVEL 6 ===== -->
+            <div class="box" style="border-left: 6px solid #ca8a04; border-color: #fde68a; background: linear-gradient(135deg, #fefce8 0%, #ffffff 100%);">
+                <h3 style="color: #a16207; font-size: 1.4rem; border-bottom: 2px solid #ca8a04; padding-bottom: 8px;">
+                    ⬆️ NÍVEL 6 — Aura de Proteção ✨
+                </h3>
+
+                <div style="background: #fefce8; border: 1px solid #fde68a; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>🎲 Passo 1: Pontos de Vida</strong>
+                    <p style="margin: 5px 0 0 0;">Role <strong>1d10 + 2</strong> (ou média: +8). HP: <strong>44 → 52</strong></p>
+                </div>
+
+                <div style="background: #fefce8; border: 1px solid #fde68a; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>📖 Passo 2: Magias Preparadas</strong>
+                    <p style="margin: 5px 0 0 0;">Se CAR é +3: pode preparar <strong>CAR (+3) + metade do nível (3) = 6 magias</strong> por dia (era 5).</p>
+                    <p style="margin: 5px 0 0 0;">Espaços de Magia: sem mudança (4 de Nv1, 2 de Nv2).</p>
+                    <p style="margin: 5px 0 0 0;">Cura Pelas Mãos: <strong>30 PV</strong> (nv6×5).</p>
+                </div>
+
+                <div style="background: #fffbeb; border: 2px solid #f59e0b; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>🛡️ Passo 3: AURA DE PROTEÇÃO (Aura of Protection)</strong>
+                    <p style="margin: 5px 0 0 0;">Esta é uma das habilidades mais poderosas do jogo inteiro!</p>
+                    <p style="margin: 8px 0 0 0;"><strong>Efeito:</strong> Enquanto você estiver consciente, você <strong>E todos os aliados a até 3 metros</strong> ganham um bônus em TODOS os Testes de Resistência (Salvaguardas) igual ao seu <strong>modificador de Carisma</strong>.</p>
+                    <p style="margin: 8px 0 0 0; color: #92400e;"><strong>📊 Com CAR +3:</strong> Você e seus aliados próximos ganham <strong>+3 em TODAS as salvaguardas</strong>. Isso significa que o Kael ao lado do Paladino ganha +3 extra contra magias inimigas, venenos, medo, etc. É uma aura PASSIVA — não gasta ação, não gasta mana, funciona sempre!</p>
+                    <p style="margin: 5px 0 0 0; font-size: 0.85rem; color: #78350f;"><em>Dica: Fique SEMPRE perto dos aliados. Sua presença literalmente protege o grupo.</em></p>
+                </div>
+
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 12px;">
+                    <strong>✅ Checklist Nível 6:</strong>
+                    <ul style="margin: 5px 0; list-style: none; padding-left: 5px;">
+                        <li>☐ Rolei HP (ou usei média +8) → Novo HP: ___</li>
+                        <li>☐ Anotei Aura de Proteção (+CAR em salvaguardas para aliados em 3m)</li>
+                        <li>☐ Atualizei magias preparadas (agora 6)</li>
+                        <li>☐ Atualizei Cura Pelas Mãos para 30 PV</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ===== NÍVEL 7 ===== -->
+            <div class="box" style="border-left: 6px solid #7c3aed; border-color: #c4b5fd; background: linear-gradient(135deg, #f5f3ff 0%, #ffffff 100%);">
+                <h3 style="color: #6d28d9; font-size: 1.4rem; border-bottom: 2px solid #7c3aed; padding-bottom: 8px;">
+                    ⬆️ NÍVEL 7 — Perseguidor Implacável 🐺
+                </h3>
+
+                <div style="background: #f5f3ff; border: 1px solid #c4b5fd; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>🎲 Passo 1: Pontos de Vida</strong>
+                    <p style="margin: 5px 0 0 0;">Role <strong>1d10 + 2</strong> (ou média: +8). HP: <strong>52 → 60</strong></p>
+                </div>
+
+                <div style="background: #f5f3ff; border: 1px solid #c4b5fd; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>🔮 Passo 2: Espaços de Magia</strong>
+                    <p style="margin: 5px 0 0 0;">Ganhou mais um espaço de 2º nível!</p>
+                    <ul style="margin: 5px 0;">
+                        <li>Nível 1: <strong>4 espaços</strong> (sem mudança)</li>
+                        <li>Nível 2: <strong>3 espaços</strong> (era 2)</li>
+                    </ul>
+                    <p style="margin: 5px 0 0 0;">Cura Pelas Mãos: <strong>35 PV</strong> (nv7×5).</p>
+                </div>
+
+                <div style="background: #ede9fe; border: 2px solid #8b5cf6; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>🐺 Passo 3: PERSEGUIDOR IMPLACÁVEL (Relentless Avenger)</strong>
+                    <p style="margin: 5px 0 0 0;">Habilidade exclusiva do Juramento da Vingança!</p>
+                    <p style="margin: 8px 0 0 0;"><strong>Efeito:</strong> Quando você acerta um <strong>Ataque de Oportunidade</strong> contra uma criatura, você pode se mover até <strong>metade do seu deslocamento</strong> imediatamente após o acerto, <strong>SEM provocar ataques de oportunidade</strong>.</p>
+                    <p style="margin: 8px 0 0 0; color: #5b21b6;"><strong>Na prática:</strong> Se um inimigo tentar fugir de você e você acertar o ataque de oportunidade, você pode correr atrás dele 5 metros de graça. <strong>Ninguém escapa do Vingador.</strong> Perfeito para perseguir vampiros que tentam virar névoa e fugir!</p>
+                </div>
+
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 12px;">
+                    <strong>✅ Checklist Nível 7:</strong>
+                    <ul style="margin: 5px 0; list-style: none; padding-left: 5px;">
+                        <li>☐ Rolei HP (ou usei média +8) → Novo HP: ___</li>
+                        <li>☐ Anotei: Perseguidor Implacável</li>
+                        <li>☐ Atualizei espaços de magia (Nv2: 2→3)</li>
+                        <li>☐ Atualizei Cura Pelas Mãos para 35 PV</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ===== NÍVEL 8 ===== -->
+            <div class="box" style="border-left: 6px solid #0f766e; border-color: #99f6e4; background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);">
+                <h3 style="color: #0f766e; font-size: 1.4rem; border-bottom: 2px solid #0f766e; padding-bottom: 8px;">
+                    ⬆️ NÍVEL 8 — Segundo Aumento de Atributo 💪
+                </h3>
+
+                <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>🎲 Passo 1: Pontos de Vida</strong>
+                    <p style="margin: 5px 0 0 0;">Role <strong>1d10 + 2</strong> (ou média: +8). HP: <strong>60 → 68</strong></p>
+                </div>
+
+                <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>⭐ Passo 2: Segundo ASI ou Talento!</strong>
+                    <p style="margin: 5px 0 0 0;">Mais uma vez, escolha <strong>uma</strong> das opções:</p>
+                    <ul style="margin: 8px 0;">
+                        <li><strong>Opção A:</strong> +2 em um atributo</li>
+                        <li><strong>Opção B:</strong> +1 em dois atributos</li>
+                        <li><strong>Opção C:</strong> Um Talento (Feat)</li>
+                    </ul>
+                    <div style="background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 4px; padding: 10px; margin-top: 8px;">
+                        <strong>💡 Recomendações para o Nível 8:</strong>
+                        <ul style="margin: 5px 0; font-size: 0.9rem;">
+                            <li><strong>+2 FOR (17→19, mod +3→+4):</strong> Mais dano no Espadão e mais chance de acertar. Bruto e direto.</li>
+                            <li><strong>Talento: Great Weapon Master:</strong> Pode sacrificar -5 no ataque para ganhar +10 de DANO. Com Inimizade Jurada (vantagem), o -5 é compensado. Devastador.</li>
+                            <li><strong>Talento: Sentinel:</strong> Inimigos que atacam seus aliados levam seu ataque de oportunidade. E quando você acerta ataque de oportunidade, o deslocamento deles cai para 0. Combo com Perseguidor Implacável!</li>
+                            <li><strong>Talento: Ritual Caster:</strong> Finalmente ganha Invocar Familiar! 🐦</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 6px; padding: 12px; margin-bottom: 15px;">
+                    <strong>📖 Passo 3: Magias Preparadas</strong>
+                    <p style="margin: 5px 0 0 0;">Se CAR é +3: pode preparar <strong>CAR (+3) + metade do nível (4) = 7 magias</strong> por dia.</p>
+                    <p style="margin: 5px 0 0 0;">Espaços de Magia: sem mudança (4 de Nv1, 3 de Nv2).</p>
+                    <p style="margin: 5px 0 0 0;">Cura Pelas Mãos: <strong>40 PV</strong> (nv8×5).</p>
+                </div>
+
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 12px;">
+                    <strong>✅ Checklist Nível 8:</strong>
+                    <ul style="margin: 5px 0; list-style: none; padding-left: 5px;">
+                        <li>☐ Rolei HP (ou usei média +8) → Novo HP: ___</li>
+                        <li>☐ Escolhi ASI ou Talento</li>
+                        <li>☐ Atualizei modificadores, perícias e salvaguardas afetados</li>
+                        <li>☐ Atualizei magias preparadas</li>
+                        <li>☐ Atualizei Cura Pelas Mãos para 40 PV</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- TABELA RESUMO -->
+            <div class="box" style="border: 2px solid #1e293b; background: #f8fafc;">
+                <h3 style="color: #1e293b; font-size: 1.3rem; border-bottom: 2px solid #1e293b; padding-bottom: 8px;">
+                    📊 Tabela Resumo: Nível 3 → 8
+                </h3>
+                <table class="dnd-table">
+                    <thead>
+                        <tr style="background-color: #1e293b;">
+                            <th>Nível</th>
+                            <th>HP (média)</th>
+                            <th>Prof.</th>
+                            <th>Slots Magia</th>
+                            <th>Magias Prep.</th>
+                            <th>Cura Mãos</th>
+                            <th>Habilidade Nova</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="color: var(--text-muted);">
+                            <td>3 (atual)</td><td>28</td><td>+2</td><td>3×Nv1</td><td>3</td><td>15</td><td>Juramento da Vingança</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4</strong></td><td><strong>36</strong></td><td>+2</td><td>3×Nv1</td><td>4-5*</td><td>20</td><td>ASI / Talento</td>
+                        </tr>
+                        <tr style="background: #fff7ed;">
+                            <td><strong>5 🔥</strong></td><td><strong>44</strong></td><td><strong>+3</strong></td><td>4×Nv1, 2×Nv2</td><td>4-5*</td><td>25</td><td>ATAQUE EXTRA + Misty Step + Hold Person</td>
+                        </tr>
+                        <tr>
+                            <td><strong>6</strong></td><td><strong>52</strong></td><td>+3</td><td>4×Nv1, 2×Nv2</td><td>5-6*</td><td>30</td><td>Aura de Proteção</td>
+                        </tr>
+                        <tr>
+                            <td><strong>7</strong></td><td><strong>60</strong></td><td>+3</td><td>4×Nv1, 3×Nv2</td><td>5-6*</td><td>35</td><td>Perseguidor Implacável</td>
+                        </tr>
+                        <tr>
+                            <td><strong>8</strong></td><td><strong>68</strong></td><td>+3</td><td>4×Nv1, 3×Nv2</td><td>6-7*</td><td>40</td><td>ASI / Talento</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 5px;">* Magias preparadas dependem do CAR final. Valores menores = CAR +2, maiores = CAR +3.</p>
+            </div>
+
+            </div>
+    </main>
+</body>
+</html>
