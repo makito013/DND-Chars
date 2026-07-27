@@ -1,6 +1,8 @@
 node_modules/
-# banco SQLite gerado (recriavel com: npm run seed)
-server/dnd.db
+# server/dnd.db e versionado de proposito (decisao do Bruno) para poder abrir
+# o personagem em outro notebook sem precisar recriar o progresso do zero.
+# Os arquivos auxiliares do modo WAL (-shm/-wal) continuam fora do git: sao
+# temporarios e o conteudo deles e sempre incorporado ao dnd.db num checkpoint.
 server/dnd.db-shm
 server/dnd.db-wal
 client/dist/
