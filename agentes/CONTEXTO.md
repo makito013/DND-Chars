@@ -261,3 +261,14 @@ Nenhuma. Projeto standalone, sem dependência de outros projetos/serviços.
   `DELETE` direcionado, sem tocar em PV/itens/notas. Resultado bate exato
   com `spells_prepared_max` de cada um (Biorn 5 magias = 2 sempre-preparadas
   + 3 preparadas; Kael 9 = 2 truques + 1 sempre-preparada + 6 preparadas).
+- **2026-07-26** (decisão, direto): a pedido do Bruno, `server/dnd.db` passou
+  a ser **versionado** (removido do `.gitignore`), pra poder abrir os
+  personagens em outro notebook sem recriar o progresso do zero. Antes do
+  commit foi feito `PRAGMA wal_checkpoint(TRUNCATE)` pra garantir que o
+  conteúdo do WAL fosse incorporado ao arquivo principal. `dnd.db-shm` e
+  `dnd.db-wal` continuam ignorados (são temporários do modo WAL). **Gotcha
+  novo:** `npm run seed` recria o banco do zero e apaga o progresso — não
+  rodar depois de já ter jogado; e como é um arquivo binário, editar em dois
+  notebooks sem sincronizar entre commits gera conflito de merge sem solução
+  automática (o fluxo multi-dispositivo "oficial" continua sendo um único
+  servidor na LAN, não dois bancos locais divergentes).
