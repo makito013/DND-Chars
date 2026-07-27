@@ -164,7 +164,11 @@ function seedBiorn() {
       components: 'V, S, M', duration: 'Concentracao, ate 10 minutos', concentration: true, prepared: false,
       description: 'Mortos-vivos, fadas, corruptores e elementais tem desvantagem para atacar o alvo protegido e nao podem possui-lo nem amedronta-lo.' },
   ];
-  biornSpells.forEach((s, i) => spell(cid, s, i));
+  // No modelo atual (lista + trocar) a tabela `spells` guarda so o que o
+  // personagem tem de fato; "conhecidas nao preparadas" do modelo antigo
+  // nao entram mais (truques e sempre-preparadas continuam sempre).
+  biornSpells.filter((s) => s.level === 0 || s.prepared === true || s.always_prepared === true)
+    .forEach((s, i) => spell(cid, s, i));
 
   // Itens
   [
@@ -336,7 +340,11 @@ function seedKael() {
       components: 'V, S, M', duration: '8 horas', prepared: false,
       description: 'A criatura tocada ganha visao no escuro de 18m por 8 horas.' },
   ];
-  kaelSpells.forEach((s, i) => spell(cid, s, i));
+  // No modelo atual (lista + trocar) a tabela `spells` guarda so o que o
+  // personagem tem de fato; "conhecidas nao preparadas" do modelo antigo
+  // nao entram mais (truques e sempre-preparadas continuam sempre).
+  kaelSpells.filter((s) => s.level === 0 || s.prepared === true || s.always_prepared === true)
+    .forEach((s, i) => spell(cid, s, i));
 
   [
     ['Armadura de Couro', 'Armadura Leve', 1, 'CA 11 + Des', 'Ajustada a uma crianca. Total mobilidade.'],

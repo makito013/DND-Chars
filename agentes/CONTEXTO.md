@@ -249,3 +249,15 @@ Nenhuma. Projeto standalone, sem dependência de outros projetos/serviços.
   fim da descrição para ficar visível no modal. Inseridas de forma aditiva
   direto no `dnd.db` (`INSERT OR IGNORE` por `klass,name`) em vez de rodar
   `npm run seed`, para não resetar o progresso real dos personagens.
+- **2026-07-26** (fix, direto): Bruno reportou que o Mato Verde aparecia com
+  22-23 magias na lista, muito acima do que um druida nível 3 deveria ter
+  preparado. Causa: o seed anterior ao redesenho do modelo de magias ainda
+  inseria, junto das preparadas de fato, uma pilha de "conhecidas mas não
+  preparadas" (sobra do antigo modelo de toggle) — como a tela nova não lê
+  mais o campo `prepared`, tudo aparecia na lista. Corrigido em duas partes:
+  (1) `seed.js` agora filtra `biornSpells`/`kaelSpells` antes de inserir,
+  mantendo só truques + `always_prepared` + `prepared:true`; (2) removidas
+  ao vivo 16 linhas órfãs do `dnd.db` (14 do Kael, 2 do Biorn) com um
+  `DELETE` direcionado, sem tocar em PV/itens/notas. Resultado bate exato
+  com `spells_prepared_max` de cada um (Biorn 5 magias = 2 sempre-preparadas
+  + 3 preparadas; Kael 9 = 2 truques + 1 sempre-preparada + 6 preparadas).
