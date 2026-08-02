@@ -36,6 +36,7 @@ export const api = {
   deleteItem: (id, itemId) => req('DELETE', `/characters/${id}/items/${itemId}`),
 
   swapSpell: (id, removeSpellId, catalogSpellId) => req('POST', `/characters/${id}/spells/swap`, { removeSpellId, catalogSpellId }),
+  addSpell: (id, catalogSpellId) => req('POST', `/characters/${id}/spells`, { catalogSpellId }),
   setSlot: (id, level, used) => req('PATCH', `/characters/${id}/spell-slots/${level}`, { used }),
   setResource: (id, resourceId, current) => req('PATCH', `/characters/${id}/resources/${resourceId}`, { current }),
   setLore: (id, loreId, content) => req('PATCH', `/characters/${id}/lore/${loreId}`, { content }),

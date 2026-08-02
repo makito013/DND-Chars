@@ -232,6 +232,33 @@ Nenhuma. Projeto standalone, sem dependência de outros projetos/serviços.
   Chrome não conectada nesta sessão) — recomendado ao Bruno confirmar
   visualmente (indicador de etapa, textos antes→depois, tela de resumo,
   badges de magia sugerida) antes de usar na mesa de verdade.
+- **Talento (feat) escolhido no level-up agora vira entrada em Traços &
+  Características (categoria `feat`), não só texto nas Anotações de
+  sessão.** `POST /levelup` aceita um campo opcional `body.feat = {name,
+  description}`; o wizard extrai isso da opção `choice` escolhida quando
+  ela começa com "Talento:" (ASI puro e a opção genérica "Outro (anotar)"
+  não geram trait, só ficam no log de notas). Achado em 2026-08-02: Bruno
+  já tinha subido os dois personagens de verdade e os talentos escolhidos
+  (Great Weapon Master pro Biorn, Resiliente (CON) pro Kael) só existiam
+  como texto solto — corrigido com backfill pontual (ver
+  `server/migrations/2026-08-02-backfill-real-levelup-choices.js`).
+- **Existe agora um endpoint genérico para adicionar magia nova sem trocar
+  nenhuma existente**: `POST /characters/:id/spells {catalogSpellId}`
+  (mesma validação de classe/nível/duplicata do endpoint de troca), com
+  botão "+ Adicionar magia" na ficha. Motivo: o modelo de magias não tem
+  limite travado de preparadas (decisão já registrada), mas antes só
+  existia "Trocar" (1 por 1) fora do wizard — se um level-up aumentasse a
+  capacidade sem oferecer um passo de escolha (como aconteceu no Druida,
+  ver item abaixo), não havia como simplesmente adicionar uma a mais pela
+  ficha.
+- **Guia de level-up do Druida nível 4 tinha uma lacuna de conteúdo**: só
+  oferecia escolher 1 truque extra, mas a capacidade de magias preparadas
+  sobe de 7 para 8 nesse nível — não havia passo nenhum para escolher essa
+  magia "de nível" a mais. Corrigido adicionando um segundo passo `spells`
+  (escolha livre, mesmo padrão do Paladino) logo após o truque extra. Kael
+  já tinha subido de nível de verdade antes desse fix existir — resolvido
+  com backfill pontual adicionando "Raio Lunar" (Bruno pediu para escolher
+  por ele; escolha temática para Círculo da Lua).
 - **`server/migrations/` é um diretório novo** (script de migração pontual
   de dado, ver seção 4) — sem framework de migrations, é convenção local:
   scripts avulsos, idempotentes, rodados manualmente uma vez, nunca via
@@ -301,6 +328,21 @@ Nenhuma. Projeto standalone, sem dependência de outros projetos/serviços.
   `DELETE` direcionado, sem tocar em PV/itens/notas. Resultado bate exato
   com `spells_prepared_max` de cada um (Biorn 5 magias = 2 sempre-preparadas
   + 3 preparadas; Kael 9 = 2 truques + 1 sempre-preparada + 6 preparadas).
+- **2026-08-02** (fix direto, pós-pipeline): Bruno já tinha confirmado o
+  level-up de verdade pros dois personagens (server rodando localmente,
+  fora do fluxo dry-run planejado) e reportou 4 problemas ao testar contra
+  a ficha real. Investigado e corrigido: (1) talento escolhido não
+  aparecia em Traços & Características, só em texto solto — corrigido +
+  criado endpoint que grava isso automaticamente pra futuros level-ups;
+  (2) magias do Biorn — não era bug, todas as 6 escolhidas estavam salvas
+  corretamente; (3) aumento de espaço de magia do Kael — não era bug
+  (banco já tinha o valor certo), só faltava indicação visual clara (não
+  implementado, ficou registrado como gap conhecido); (4) Kael sem jeito
+  de escolher magia nova de nível (guia do Druida/4 só tinha passo de
+  truque extra) — corrigido o guia pra futuros druidas e adicionada a
+  magia certa pro Kael agora (Raio Lunar, backfill pontual, escolhida
+  pelo Bruno pedir "escolha pra mim"). Criado endpoint genérico `POST
+  /characters/:id/spells` (adicionar sem trocar) + botão na ficha.
 - **2026-08-02** (pipeline, perfil custom: Analista → PO → Arquiteto →
   Designer → TL → Dev → Revisor, dividido em 2 fases): Bruno pediu para
   validar se Biorn e Kael estavam prontos pra subir de nível 3→4 no wizard

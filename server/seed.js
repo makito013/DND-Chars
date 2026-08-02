@@ -456,10 +456,11 @@ function seedLevelupGuides() {
       { type: 'spells', title: 'Truque Extra', body: 'Druidas ganham 1 truque adicional. Sugestoes:', spells: [
         { name: 'Orientacao', level: 0, school: 'Adivinhacao', description: '+1d4 em um teste de atributo. Concentracao, 1 min.' },
         { name: 'Resistencia', level: 0, school: 'Abjuracao', description: '+1d4 em um teste de resistencia. Concentracao, 1 min.' } ] },
+      { type: 'spells', title: 'Nova Magia Preparada', body: 'Sua capacidade de magias preparadas subiu para 8. Escolha uma magia nova de nivel 1 ou 2 da lista de druida:', suggested: ['Raio Lunar', 'Restauracao Menor', 'Esfera Flamejante'] },
       { type: 'choice', title: 'ASI ou Talento', body: 'Recomendado: +2 SAB (16->18) sobe CD para 14, ataque +6 e prepara 8 magias/dia.', options: ['+2 Sabedoria (recomendado)', 'Talento: War Caster', 'Talento: Resiliente (CON)', 'Outro (anotar)'] },
       { type: 'info', title: 'Magias Preparadas', body: 'Se SAB subiu para +4: prepara SAB(4) + nivel (4) = 8 magias/dia. Espacos: 4 de Nv1, 3 de Nv2.' },
       { type: 'slots', title: 'Espacos de Magia', body: 'Ganha um espaco de 2o nivel.', slots: [{ level: 1, total: 4 }, { level: 2, total: 3 }] },
-      { type: 'checklist', title: 'Checklist', items: ['Rolei/somei PV', 'Escolhi truque extra', 'Escolhi ASI ou Talento', 'Atualizei magias preparadas'] },
+      { type: 'checklist', title: 'Checklist', items: ['Rolei/somei PV', 'Escolhi truque extra', 'Escolhi nova magia preparada', 'Escolhi ASI ou Talento', 'Atualizei magias preparadas'] },
     ]],
     ['Druida', 5, 'Nivel 5 — Magias de Nivel 3 (Grande Salto!)', [
       { type: 'hp', title: 'Pontos de Vida', body: 'Role 1d8 + 2 (media +7).', average: 7, dice: '1d8+2' },

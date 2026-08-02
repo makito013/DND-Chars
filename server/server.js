@@ -175,6 +175,40 @@ api.post('/characters/:id/spells/swap', (req, res) => {
   sendChar(res, id);
 });
 
+// Adiciona uma magia nova do catalogo sem remover nenhuma existente — para os
+// casos em que a capacidade de magias preparadas aumentou (ex: level-up) sem
+// que o guia tenha oferecido um passo de escolha, ou o jogador simplesmente
+// quer ficha e catalogo sincronizados a qualquer momento (nao ha limite
+// travado de "magias preparadas", ver CONTEXTO.md).
+api.post('/characters/:id/spells', (req, res) => {
+  const id = +req.params.id;
+  if (!ensureChar(id, res)) return;
+  const catalogSpellId = +req.body.catalogSpellId;
+
+  const cat = db.prepare('SELECT * FROM spell_catalog WHERE id=?').get(catalogSpellId);
+  if (!cat) return res.status(404).json({ error: 'Magia do catalogo nao encontrada' });
+
+  const ch = db.prepare('SELECT klass FROM characters WHERE id=?').get(id);
+  if (cat.klass !== ch.klass) return res.status(409).json({ error: 'Magia do catalogo nao pertence a classe do personagem.' });
+
+  const maxRow = db.prepare('SELECT COALESCE(MAX(level),0) m FROM spell_slots WHERE character_id=? AND total>0').get(id);
+  const maxLevel = maxRow.m || 0;
+  if (cat.level > 0 && cat.level > maxLevel) {
+    return res.status(409).json({ error: `Magia de nivel ${cat.level} ainda nao acessivel (maximo liberado: ${maxLevel}).` });
+  }
+
+  const dup = db.prepare('SELECT id FROM spells WHERE character_id=? AND name=?').get(id, cat.name);
+  if (dup) return res.status(409).json({ error: `${cat.name} ja esta na lista.` });
+
+  const maxSort = db.prepare('SELECT COALESCE(MAX(sort_order),0) s FROM spells WHERE character_id=?').get(id).s;
+  db.prepare(`INSERT INTO spells
+      (character_id,name,level,school,casting_time,range,components,duration,concentration,ritual,save_dc,description,known,prepared,always_prepared,sort_order)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,1,0,?)`)
+    .run(id, cat.name, cat.level, cat.school, cat.casting_time, cat.range, cat.components, cat.duration,
+      cat.concentration ? 1 : 0, cat.ritual ? 1 : 0, cat.save_dc, cat.description, maxSort + 1);
+  sendChar(res, id);
+});
+
 // ---- Espacos de magia ----------------------------------------------------
 api.patch('/characters/:id/spell-slots/:level', (req, res) => {
   const id = +req.params.id;
@@ -334,6 +368,18 @@ api.post('/characters/:id/levelup', (req, res) => {
         const stamp = `[Nivel ${target}] ${body.log}`;
         const content = note.content ? `${note.content}\n${stamp}` : stamp;
         db.prepare('UPDATE lore SET content=? WHERE id=?').run(content, note.id);
+      }
+    }
+
+    // Talento escolhido (distinto de ASI puro): alem da nota de auditoria acima,
+    // vira uma entrada em Tracos & Caracteristicas (categoria feat) para nao
+    // ficar so enterrado no texto livre das anotacoes.
+    if (body.feat && body.feat.name) {
+      const already = db.prepare("SELECT id FROM traits WHERE character_id=? AND category='feat' AND name=?").get(id, body.feat.name);
+      if (!already) {
+        const maxSort = db.prepare('SELECT COALESCE(MAX(sort_order),0) s FROM traits WHERE character_id=?').get(id).s;
+        db.prepare("INSERT INTO traits (character_id,category,name,description,sort_order) VALUES (?,'feat',?,?,?)")
+          .run(id, body.feat.name, body.feat.description || null, maxSort + 1);
       }
     }
   });

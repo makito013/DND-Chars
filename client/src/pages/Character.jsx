@@ -17,6 +17,7 @@ export default function Character() {
   const [err, setErr] = useState(null);
   const [spell, setSpell] = useState(null);          // detalhe de magia (leitura)
   const [swapSpell, setSwapSpell] = useState(null);  // magia sendo trocada (Bloco 4)
+  const [addingSpell, setAddingSpell] = useState(false); // catalogo aberto p/ adicionar magia nova (sem trocar)
   const [resource, setResource] = useState(null);    // recurso em detalhe (Bloco 6)
   const [notesOpen, setNotesOpen] = useState(false); // drawer de anotacoes (Bloco 7)
   const [showLevelup, setShowLevelup] = useState(false);
@@ -69,7 +70,7 @@ export default function Character() {
 
           {/* ----- coluna principal ----- */}
           <div className="grid">
-            <SpellsPanel char={char} act={act} openSpell={setSpell} onSwap={setSwapSpell} />
+            <SpellsPanel char={char} act={act} openSpell={setSpell} onSwap={setSwapSpell} onAdd={() => setAddingSpell(true)} />
             <ResourcesPanel char={char} act={act} openResource={setResource} />
             <InventoryPanel char={char} act={act} />
             <CoinsPanel char={char} act={act} />
@@ -93,6 +94,19 @@ export default function Character() {
           onPick={(picked) => {
             act(api.swapSpell(char.id, swapSpell.id, picked.id));
             setSwapSpell(null);
+          }}
+        />
+      )}
+      {addingSpell && (
+        <SpellCatalogModal
+          klass={char.klass}
+          maxLevel={maxSpellLevel}
+          excludeNames={char.spells.map((s) => s.name)}
+          title="Adicionar magia nova"
+          onClose={() => setAddingSpell(false)}
+          onPick={(picked) => {
+            act(api.addSpell(char.id, picked.id));
+            setAddingSpell(false);
           }}
         />
       )}
@@ -279,7 +293,7 @@ function SavesSkillsPanel({ char }) {
 }
 
 // ---------------------------------------------------------------------------
-function SpellsPanel({ char, act, openSpell, onSwap }) {
+function SpellsPanel({ char, act, openSpell, onSwap, onAdd }) {
   if (char.spells.length === 0 && char.spellSlots.length === 0) return null;
   const byLevel = {};
   char.spells.forEach((s) => { (byLevel[s.level] = byLevel[s.level] || []).push(s); });
@@ -287,7 +301,10 @@ function SpellsPanel({ char, act, openSpell, onSwap }) {
 
   return (
     <div className="panel">
-      <h3>Conjuração <span className="tagline">{char.spell_ability} · CD {char.spell_dc} · Atq {sign(char.spell_attack)}</span></h3>
+      <h3>
+        <span>Conjuração <span className="tagline">{char.spell_ability} · CD {char.spell_dc} · Atq {sign(char.spell_attack)}</span></span>
+        <button className="btn ghost sm" onClick={onAdd}>+ Adicionar magia</button>
+      </h3>
       <div className="body">
         {char.spellSlots.length > 0 && (
           <div style={{ marginBottom: 12 }}>

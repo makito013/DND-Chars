@@ -62,13 +62,18 @@ export default function LevelUpWizard({ character, onClose, onApplied }) {
     const slots = [];
     const resources = [];
     const logParts = [];
+    let feat = null;
     steps.forEach((s, si) => {
       if (s.type === 'slots' && Array.isArray(s.slots)) slots.push(...s.slots);
       if (s.type === 'resource' && s.resourceName) resources.push({ name: s.resourceName, max: s.max });
-      if (s.type === 'choice' && choices[si]) logParts.push(`${s.title}: ${choices[si]}`);
+      if (s.type === 'choice' && choices[si]) {
+        logParts.push(`${s.title}: ${choices[si]}`);
+        const parsed = parseFeatChoice(choices[si]);
+        if (parsed) feat = parsed;
+      }
     });
     const spells = [...autoSpells, ...picks];
-    return { hp_max: hpMax, slots, spells, resources, log: logParts.join(' | ') || null };
+    return { hp_max: hpMax, slots, spells, resources, log: logParts.join(' | ') || null, feat };
   }, [guide, steps, hpMax, autoSpells, picks, choices]);
 
   async function finish() {
@@ -228,6 +233,18 @@ function SpellStep({ step, autoSpells, picks, onRemovePick, onOpenCatalog }) {
       )}
     </>
   );
+}
+
+// Extrai um talento (feat) de um texto de opcao do passo `choice`, quando a
+// opcao escolhida comeca com "Talento:". ASI puro ("+2 em um atributo" etc.)
+// e a opcao generica "outro (anotar)" nao viram entrada em Tracos & Caracteristicas
+// — so um talento nomeado de verdade gera essa entrada (o texto integral vira
+// o log de anotacoes de qualquer forma, isso so eh sobre a ficha estruturada).
+function parseFeatChoice(text) {
+  if (!text || !text.toLowerCase().startsWith('talento:')) return null;
+  const name = text.slice(text.indexOf(':') + 1).trim();
+  if (!name || name.toLowerCase().startsWith('outro')) return null;
+  return { name, description: 'Talento escolhido no level-up.' };
 }
 
 // Busca um recurso do personagem pelo nome exato (bate com resourceName do steps_json).

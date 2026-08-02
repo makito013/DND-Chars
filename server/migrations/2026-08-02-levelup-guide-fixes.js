@@ -152,11 +152,63 @@ function fixDruidaLevel4() {
   console.log('[migration] Druida/4 updated.');
 }
 
+// Bruno feedback (2026-08-02, apos rodar o level-up de verdade): o guia do
+// Druida/4 so tinha um passo de "Truque Extra" (1 cantrip a mais). A conta do
+// passo `info` ja dizia "prepara SAB(4)+nivel(4)=8 magias/dia" (subiu de 7 em
+// nivel 3 para 8), mas nao havia NENHUM passo pra escolher essa magia de
+// nivel a mais — o jogador so tinha o botao "Trocar" (troca 1 por 1) fora do
+// wizard, sem jeito de ADICIONAR. Corrige adicionando um segundo passo
+// `spells` (escolha livre, mesmo padrao do Paladino/4) logo apos o truque
+// extra, para a magia "de nivel" que a capacidade nova libera.
+function fixDruidaLevel4MissingSpellStep() {
+  const row = db.prepare('SELECT id, steps_json FROM levelup_guide WHERE klass=? AND level=?').get('Druida', 4);
+  if (!row) {
+    console.log('[migration] Druida/4 row not found (missing spell step fix), skipping.');
+    return;
+  }
+  const steps = JSON.parse(row.steps_json);
+  const NEW_STEP_TITLE = 'Nova Magia Preparada';
+
+  if (steps.some(s => s.type === 'spells' && s.title === NEW_STEP_TITLE)) {
+    console.log('[migration] Druida/4 already has the extra spell step, skipping.');
+    return;
+  }
+
+  const newStep = {
+    type: 'spells',
+    title: NEW_STEP_TITLE,
+    body: 'Sua capacidade de magias preparadas subiu para 8. Escolha uma magia nova de nivel 1 ou 2 da lista de druida:',
+    suggested: ['Raio Lunar', 'Restauracao Menor', 'Esfera Flamejante'],
+  };
+
+  // Insere logo apos o passo de truque extra (ou apos o primeiro passo
+  // `spells` encontrado, se a ordem mudar no futuro); no fallback, antes do
+  // checklist — mesma logica de posicionamento usada no fix do Paladino/4.
+  const trickIdx = steps.findIndex(s => s.type === 'spells');
+  let insertAt;
+  if (trickIdx !== -1) insertAt = trickIdx + 1;
+  else {
+    const checklistIdx = steps.findIndex(s => s.type === 'checklist');
+    insertAt = checklistIdx === -1 ? steps.length : checklistIdx;
+  }
+  const updated = [...steps.slice(0, insertAt), newStep, ...steps.slice(insertAt)];
+
+  const checklistIdx2 = updated.findIndex(s => s.type === 'checklist');
+  const CHECKLIST_ITEM = 'Escolhi nova magia preparada';
+  if (checklistIdx2 !== -1 && !updated[checklistIdx2].items.includes(CHECKLIST_ITEM)) {
+    updated[checklistIdx2] = { ...updated[checklistIdx2], items: [...updated[checklistIdx2].items, CHECKLIST_ITEM] };
+  }
+
+  db.prepare('UPDATE levelup_guide SET steps_json=? WHERE id=?').run(JSON.stringify(updated), row.id);
+  console.log('[migration] Druida/4 updated (+1 spell step for the prepared-count increase).');
+}
+
 function run() {
   transaction(() => {
     fixPaladinoLevel4();
     fixPaladinoLevel4Checklist();
     fixDruidaLevel4();
+    fixDruidaLevel4MissingSpellStep();
   });
 }
 
@@ -165,4 +217,10 @@ if (require.main === module) {
   console.log('[migration] Done.');
 }
 
-module.exports = { run, fixPaladinoLevel4, fixPaladinoLevel4Checklist, fixDruidaLevel4 };
+module.exports = {
+  run,
+  fixPaladinoLevel4,
+  fixPaladinoLevel4Checklist,
+  fixDruidaLevel4,
+  fixDruidaLevel4MissingSpellStep,
+};
