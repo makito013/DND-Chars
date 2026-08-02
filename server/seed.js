@@ -399,6 +399,8 @@ function seedKael() {
 //   hp        -> {title, body, average, dice}       (input de novo PV maximo)
 //   choice    -> {title, body, options:[...]}       (radio de opcoes; guardado como nota)
 //   spells    -> {title, body, spells:[{...}]}      (checkbox para adicionar magias conhecidas)
+//               ou {title, body, suggested:[names]} (sem lista fixa; escolha livre no catalogo -
+//                Fase 2 do frontend consome `suggested` para destacar sugestoes no modal)
 //   slots     -> {title, body, slots:[{level,total}]} (aplica novos totais de espaco)
 //   resource  -> {title, body, resourceName, max}   (ajusta max de um recurso existente)
 //   checklist -> {title, items:[...]}               (lembrete)
@@ -412,7 +414,9 @@ function seedLevelupGuides() {
       { type: 'choice', title: 'Aumento de Atributo (ASI) ou Talento', body: 'Escolha uma opcao. Recomendado: +1 CAR (15->16) e +1 FOR (16->17) para destravar o mod +3 de Carisma.', options: [
         '+2 em um atributo', '+1 em dois atributos (rec.: CAR e FOR)', 'Talento: Fey Touched (+1 CAR + Misty Step)', 'Talento: Great Weapon Master (+10 dano)', 'Talento: outro (anotar)'] },
       { type: 'info', title: 'Magias Preparadas', body: 'Se o mod de CAR subiu para +3, agora prepara CAR(+3) + metade do nivel (2) = 5 magias/dia. Espacos continuam 3 de Nivel 1.' },
-      { type: 'checklist', title: 'Checklist', items: ['Rolei/somei o PV', 'Escolhi ASI ou Talento', 'Atualizei modificadores/pericias/salvaguardas afetados', 'Atualizei magias preparadas'] },
+      { type: 'spells', title: 'Novas Magias do Juramento', body: 'Seu Juramento da Vinganca abre novas opcoes de magia neste nivel. Escolha as que fizerem mais sentido para a sua mesa:', suggested: ['Bencao', 'Escudo da Fe', 'Favor Divino'] },
+      { type: 'resource', title: 'Cura pelas Maos', body: 'Atualiza a reserva para 20 PV (Nivel x 5).', resourceName: 'Cura pelas Maos', max: 20 },
+      { type: 'checklist', title: 'Checklist', items: ['Rolei/somei o PV', 'Escolhi ASI ou Talento', 'Atualizei modificadores/pericias/salvaguardas afetados', 'Atualizei magias preparadas', 'Escolhi nova magia do Juramento (Bencao / Escudo da Fe / Favor Divino)', 'Cura pelas Maos = 20'] },
     ]],
     ['Paladino', 5, 'Nivel 5 — Ataque Extra (Power Spike!)', [
       { type: 'hp', title: 'Pontos de Vida', body: 'Role 1d10 + 2 (media +8).', average: 8, dice: '1d10+2' },
@@ -452,8 +456,8 @@ function seedLevelupGuides() {
       { type: 'spells', title: 'Truque Extra', body: 'Druidas ganham 1 truque adicional. Sugestoes:', spells: [
         { name: 'Orientacao', level: 0, school: 'Adivinhacao', description: '+1d4 em um teste de atributo. Concentracao, 1 min.' },
         { name: 'Resistencia', level: 0, school: 'Abjuracao', description: '+1d4 em um teste de resistencia. Concentracao, 1 min.' } ] },
-      { type: 'choice', title: 'ASI ou Talento', body: 'Recomendado: +2 SAB (16->18) sobe CD para 14, ataque +6 e prepara 7 magias/dia.', options: ['+2 Sabedoria (recomendado)', 'Talento: War Caster', 'Talento: Resiliente (CON)', 'Outro (anotar)'] },
-      { type: 'info', title: 'Magias Preparadas', body: 'Se SAB subiu para +4: prepara SAB(4) + metade do nivel (2) = 6... na verdade ate 7 magias/dia (guia usa SAB + nivel). Espacos: 4 de Nv1, 3 de Nv2.' },
+      { type: 'choice', title: 'ASI ou Talento', body: 'Recomendado: +2 SAB (16->18) sobe CD para 14, ataque +6 e prepara 8 magias/dia.', options: ['+2 Sabedoria (recomendado)', 'Talento: War Caster', 'Talento: Resiliente (CON)', 'Outro (anotar)'] },
+      { type: 'info', title: 'Magias Preparadas', body: 'Se SAB subiu para +4: prepara SAB(4) + nivel (4) = 8 magias/dia. Espacos: 4 de Nv1, 3 de Nv2.' },
       { type: 'slots', title: 'Espacos de Magia', body: 'Ganha um espaco de 2o nivel.', slots: [{ level: 1, total: 4 }, { level: 2, total: 3 }] },
       { type: 'checklist', title: 'Checklist', items: ['Rolei/somei PV', 'Escolhi truque extra', 'Escolhi ASI ou Talento', 'Atualizei magias preparadas'] },
     ]],

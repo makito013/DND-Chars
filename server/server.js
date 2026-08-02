@@ -283,8 +283,8 @@ api.post('/characters/:id/levelup', (req, res) => {
     let hpMax = c.hp_max;
     if (body.hp_max != null) hpMax = Math.max(c.hp_max, clampInt(body.hp_max, c.hp_max));
     else if (body.hp_gain != null) hpMax = c.hp_max + Math.max(0, clampInt(body.hp_gain, 0));
-    db.prepare('UPDATE characters SET level=?, prof_bonus=?, hp_max=?, hp_current=? WHERE id=?')
-      .run(target, prof, hpMax, hpMax, id);
+    db.prepare('UPDATE characters SET level=?, prof_bonus=?, hp_max=?, hp_current=?, hit_dice_total=? WHERE id=?')
+      .run(target, prof, hpMax, hpMax, target, id);
 
     // Novos totais de espacos de magia (array [{level,total}])
     if (Array.isArray(body.slots)) {

@@ -8,7 +8,10 @@ const LEVEL_LABEL = (l) => (l === 0 ? 'Truques' : `Nível ${l}`);
 // Lista todas as magias da classe filtradas pelo nivel de magia acessivel,
 // e chama onPick(spell) quando o usuario escolhe uma. Reaproveitado tanto pela
 // troca de magia (Character) quanto pelo wizard de level-up.
-export default function SpellCatalogModal({ klass, maxLevel = 0, excludeNames = [], title, onPick, onClose }) {
+//
+// Fase 2: `suggestedNames` (opcional) destaca com um badge as linhas cujo nome
+// bate com a sugestao do passo `spells` do steps_json (ex: magias de juramento).
+export default function SpellCatalogModal({ klass, maxLevel = 0, excludeNames = [], suggestedNames = [], title, onPick, onClose }) {
   const [catalog, setCatalog] = useState(null);
   const [err, setErr] = useState(null);
   const [expanded, setExpanded] = useState(null); // id da magia com descricao aberta
@@ -19,6 +22,7 @@ export default function SpellCatalogModal({ klass, maxLevel = 0, excludeNames = 
   }, [klass]);
 
   const exclude = useMemo(() => new Set(excludeNames.map((n) => n.toLowerCase())), [excludeNames]);
+  const suggested = useMemo(() => new Set(suggestedNames.map((n) => n.toLowerCase())), [suggestedNames]);
 
   const byLevel = useMemo(() => {
     if (!catalog) return {};
@@ -49,9 +53,10 @@ export default function SpellCatalogModal({ klass, maxLevel = 0, excludeNames = 
             <div key={lvl}>
               <div className="level-head">{LEVEL_LABEL(lvl)}</div>
               {byLevel[lvl].map((s) => (
-                <div className="catalog-row" key={s.id}>
+                <div className={`catalog-row ${suggested.has(s.name.toLowerCase()) ? 'suggested' : ''}`} key={s.id}>
                   <div className="info">
-                    <b>{s.name} {s.concentration ? <span className="tag">C</span> : null} {s.ritual ? <span className="tag">R</span> : null}</b>
+                    <b>{s.name} {s.concentration ? <span className="tag">C</span> : null} {s.ritual ? <span className="tag">R</span> : null}
+                      {suggested.has(s.name.toLowerCase()) && <span className="badge suggested-badge">sugerida</span>}</b>
                     <span className="sub">{s.school}{s.casting_time ? ` · ${s.casting_time}` : ''}{s.range ? ` · ${s.range}` : ''}</span>
                     {expanded === s.id && s.description && <div className="d">{s.description}</div>}
                     {s.description && (

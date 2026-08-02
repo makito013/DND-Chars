@@ -168,6 +168,30 @@ acessar do tablet. Resetar dados: `npm run seed`. Dev com hot reload:
   linha (além da edição de texto que já existia), chamando `PATCH
   .../items/:itemId` só com `{quantity}` — não reenvia os outros campos do
   item. `−` desabilita em `quantity <= 1`.
+- **Campos derivados de nível (ex: `hit_dice_total`, recursos como "Cura
+  pelas Maos") devem ser atualizados automaticamente pelo `POST
+  /levelup`** — diferente da decisão sobre atributos/ASI não cascatearem
+  (que é sobre valores derivados de *atributo*, não de *nível*). Bug
+  encontrado e corrigido em 2026-08-02: `hit_dice_total` não era tocado
+  pelo endpoint.
+- **Correções de conteúdo de level-up são mudança de DADO em
+  `levelup_guide.steps_json`**, aplicadas via script de migração pontual
+  em `server/migrations/` (não `npm run seed`, que reseta `dnd.db` e
+  destruiria progresso real) — o script reusa `server/db.js`
+  (`db`/`transaction()`), é idempotente por checagem de conteúdo (sem
+  tabela de controle de migrations, escala desnecessária pro tamanho do
+  projeto), e o mesmo array de steps deve ser espelhado manualmente em
+  `server/seed.js` pra manter um clone-from-scratch consistente. Ver
+  `server/migrations/2026-08-02-levelup-guide-fixes.js` como referência de
+  padrão.
+- **Contrato de step types do wizard de level-up é fixo e documentado em
+  `seed.js` (comentário próximo à função de seed de `levelup_guide`):**
+  `info | hp | choice | spells | slots | resource | checklist`. O tipo
+  `spells` tem dois shapes possíveis: `suggested: [nomes]` (escolha 100%
+  livre no catálogo, ex. Paladino nível 4) ou `spells: [{name,
+  always_prepared?}]` (algumas automáticas, outras sugeridas — ex. Druida
+  nível 4). Qualquer novo tipo de step exige atualizar esse comentário E o
+  switch em `LevelUpWizard.jsx`.
 
 ## 5. Integrações externas / dependências entre projetos
 
@@ -196,6 +220,22 @@ Nenhuma. Projeto standalone, sem dependência de outros projetos/serviços.
   "lista + trocar", sem limite de preparadas nem toggle). Não é bug, é
   sobra intencional de uma migração de modelo — candidato a limpeza de
   schema numa faxina futura, sem urgência.
+- **Escolha livre de magia no wizard de level-up não valida contra nenhum
+  limite de "magias preparadas"** — dado que o modelo de magias abandonou
+  esse limite (ver item acima), o jogador pode terminar com mais magias do
+  que a classe permitiria estritamente. Débito técnico aceito
+  conscientemente (PO, 2026-08-02): é simplificação deliberada, não bug.
+- **Wizard de level-up (nível 3→4) validado ponta a ponta via API real em
+  2026-08-02** para Biorn (Paladino) e Kael/Mato Verde (Druida) — dado
+  corrigido no `levelup_guide`, `hit_dice_total` corrigido, build do
+  client passa. **Checagem visual no navegador ficou pendente** (extensão
+  Chrome não conectada nesta sessão) — recomendado ao Bruno confirmar
+  visualmente (indicador de etapa, textos antes→depois, tela de resumo,
+  badges de magia sugerida) antes de usar na mesa de verdade.
+- **`server/migrations/` é um diretório novo** (script de migração pontual
+  de dado, ver seção 4) — sem framework de migrations, é convenção local:
+  scripts avulsos, idempotentes, rodados manualmente uma vez, nunca via
+  `npm run seed`.
 - **Sem debounce nos inputs numéricos** (PV, moedas) no frontend — cada
   tecla dispara uma chamada à API (`Character.jsx`). Funciona mas gera
   tráfego desnecessário e pode fazer o campo "pular" com a resposta do
@@ -261,6 +301,27 @@ Nenhuma. Projeto standalone, sem dependência de outros projetos/serviços.
   `DELETE` direcionado, sem tocar em PV/itens/notas. Resultado bate exato
   com `spells_prepared_max` de cada um (Biorn 5 magias = 2 sempre-preparadas
   + 3 preparadas; Kael 9 = 2 truques + 1 sempre-preparada + 6 preparadas).
+- **2026-08-02** (pipeline, perfil custom: Analista → PO → Arquiteto →
+  Designer → TL → Dev → Revisor, dividido em 2 fases): Bruno pediu para
+  validar se Biorn e Kael estavam prontos pra subir de nível 3→4 no wizard
+  planejado (HP → magias → escolha de ASI/talento). PO/Arquiteto/TL
+  encontraram 3 bugs reais inspecionando código+banco (não previstos na
+  análise inicial): nível 4 do Paladino sem passo de escolha de magia nem
+  de atualização de recurso ("Cura pelas Maos"), e `hit_dice_total` nunca
+  atualizado pelo `POST /levelup`. Corrigidos via migração idempotente
+  (`server/migrations/2026-08-02-levelup-guide-fixes.js`) + espelhamento em
+  `seed.js` + fix direto em `server.js`. Bruno também aprovou pacote
+  completo de UX sugerido pelo Designer: indicador "Etapa X de Y",
+  exibição antes→depois em PV/recursos, tela de resumo final sintética
+  (client-side, não persistida), e badges de magia "sugerida" no catálogo
+  (Bênção/Escudo da Fé/Favor Divino pro Biorn). Texto do guia do Kael
+  corrigido (contava 6/7 magias preparadas contraditoriamente; correto é
+  8 = SAB+nível). Dry-run: nenhum personagem foi de fato promovido de
+  nível, `characters.level` continua 3 pros dois, validado por 2 Revisores
+  (um por fase). Veredito: **Aprovado com ressalvas** em ambas as fases
+  (nada bloqueante) — pendências: checagem visual no navegador (extensão
+  Chrome indisponível na sessão) e `server/migrations/` ainda não
+  commitado antes desta rodada.
 - **2026-07-26** (decisão, direto): a pedido do Bruno, `server/dnd.db` passou
   a ser **versionado** (removido do `.gitignore`), pra poder abrir os
   personagens em outro notebook sem recriar o progresso do zero. Antes do
