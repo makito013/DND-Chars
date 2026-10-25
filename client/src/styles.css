@@ -363,3 +363,5 @@ body.drawer-resizing { user-select: none; cursor: col-resize; }
 .dock-lbl { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); white-space: nowrap;
   font-size: .58rem; font-weight: 800; padding: 0 4px; border-radius: 3px; background: #3b2a63; color: #ddd6fe; }
 .dock-bubble.tr .dock-lbl { background: #14532d; color: #bbf7d0; }
+.pick-unseen { margin-top: 12px; border-top: 1px dashed var(--line, #333); padding-top: 8px; }
+.pick-unseen .pick-row { opacity: .7; }

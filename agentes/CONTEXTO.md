@@ -85,6 +85,14 @@ package.json (raiz)  # scripts: setup, start, dev:server, dev:client
   `POST familiar`, `PATCH effects/:id` (PV, com clamp) e `DELETE effects/:id`.
   Toda mutação roda em `transaction()` e erro de regra vira 400 em português.
   A lista de Forma Selvagem vem por ND decrescente (formas de combate primeiro).
+- **Só bicho já visto** (decisão do Bruno, 2026-10-25): Forma Selvagem, Invocar
+  Animais e familiar só aceitam feras da tabela `seen_beasts` (character_id,
+  beast_key; NÃO é limpa no descanso longo). A lista inicial vem de
+  `server/seen_beasts_data.js` (usada pelo seed e por
+  `server/migrations/2026-10-25-seen-beasts.js`); bichos novos da campanha entram
+  pelo botão "Já vi" da lista (`POST seen-beasts`). `beast-options` devolve cada
+  fera com `seen`, e o servidor recusa com 400 as não vistas. Porco não existe no
+  SRD/MM 2014: o mais próximo é o Javali. Cachorro = Mastim (ND 1/8).
 - **Client**: `CastModal` (botão Usar), `BeastPicker`, `BeastCard`, `EffectsDock`
   (bolhas e cartão flutuante; "minimizado" fica no `localStorage` do aparelho) e
   `useConfirmTap` (encerrar invocação/forma/familiar e o ✕ da concentração com

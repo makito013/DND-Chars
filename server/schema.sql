@@ -208,3 +208,10 @@ CREATE TABLE IF NOT EXISTS active_effects (
   tied_to_concentration  INTEGER NOT NULL DEFAULT 0,
   created_at             TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Beasts a character has already seen (Wild Shape, Conjure Animals and familiar only allow these).
+CREATE TABLE IF NOT EXISTS seen_beasts (
+  character_id  INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  beast_key     TEXT NOT NULL,
+  PRIMARY KEY (character_id, beast_key)
+);

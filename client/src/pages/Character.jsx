@@ -103,6 +103,16 @@ export default function Character() {
     await runLocked(() => act(request()));
     setPicker(null);
   }
+  // "Já vi": the beast moves to the choosable part of the open list.
+  async function markSeen(beast) {
+    await runLocked(async () => {
+      try {
+        setChar(await api.markBeastSeen(char.id, beast.key));
+        setPicker((p) => (p && p.beasts
+          ? { ...p, beasts: p.beasts.map((b) => (b.key === beast.key ? { ...b, seen: true } : b)) } : p));
+      } catch (e) { setErr(e.message); }
+    });
+  }
 
   if (err && !char) return <div className="wrap"><div className="err-banner">Falha: {err}</div>
     <button className="btn" onClick={() => navigate('/')}>← Voltar</button></div>;
@@ -165,7 +175,7 @@ export default function Character() {
       {picker && (
         <BeastPicker title={picker.title} beasts={picker.beasts} actionLabel={picker.actionLabel}
           notice={picker.notice} noAttack={picker.noAttack} busy={castBusy}
-          onPick={pickBeast} onClose={() => setPicker(null)} />
+          onPick={pickBeast} onMarkSeen={markSeen} onClose={() => setPicker(null)} />
       )}
       {spell && <SpellModal spell={spell} onClose={() => setSpell(null)} />}
       {resource && <ResourceModal resource={resource} onClose={() => setResource(null)} />}

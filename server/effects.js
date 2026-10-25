@@ -4,7 +4,8 @@
 //   POST   /characters/:id/familiar       summon the Wild Companion familiar (spends a Wild Shape use)
 //   PATCH  /characters/:id/effects/:eid   set the HP list of a beast effect (clamped to the beast max)
 //   DELETE /characters/:id/effects/:eid   end an effect (ending concentration drops tied summons)
-//   GET    /characters/:id/beast-options  beasts available for wild_shape | summon | familiar
+//   GET    /characters/:id/beast-options  beasts allowed for wild_shape | summon | familiar, each flagged `seen`
+//   POST   /characters/:id/seen-beasts    mark a beast as seen (only seen beasts can be chosen)
 // Every mutation runs in a transaction; a Fail becomes a 400 and rolls everything back.
 const { db, transaction } = require('./db');
 const { BEASTS, findBeast } = require('./beast_data');
@@ -42,6 +43,14 @@ function spendResource(charId, matcher, errMsg) {
     .find((r) => matcher(r.name) && r.current > 0);
   if (!res) fail(errMsg);
   db.prepare('UPDATE resources SET current=current-1 WHERE id=?').run(res.id);
+}
+
+function seenKeys(charId) {
+  return new Set(db.prepare('SELECT beast_key FROM seen_beasts WHERE character_id=?').all(charId).map((r) => r.beast_key));
+}
+
+function requireSeen(charId, beast) {
+  if (!seenKeys(charId).has(beast.key)) fail(`O personagem ainda não viu ${beast.name}. Marque "Já vi" na lista primeiro.`);
 }
 
 function dropConcentration(charId) {
@@ -94,6 +103,7 @@ function castSpell(id, body) {
     if (!beast || beast.type !== 'besta' || beast.familiar) fail('Escolha uma fera válida para invocar.');
     const ok = conjureAnimalsOptions(effectiveLevel).some((o) => o.cr === beast.cr && o.count === sm.count);
     if (!ok) fail('Quantidade de feras inválida para o nível do espaço.');
+    requireSeen(id, beast);
     summon = { beast, count: sm.count };
   }
 
@@ -122,6 +132,7 @@ module.exports = function registerEffects(api, { sendChar, ensureChar }) {
       const beast = findBeast((req.body || {}).beastKey);
       if (!beast) fail('Fera não encontrada.');
       if (!canWildShape(beast, wildShapeLimits(ch.level, ch.subclass))) fail('Esta fera está acima do limite da sua Forma Selvagem.');
+      requireSeen(id, beast);
       spendResource(id, (n) => n === 'Forma Selvagem', 'Sem usos de Forma Selvagem.');
       db.prepare("DELETE FROM active_effects WHERE character_id=? AND kind='wild_shape'").run(id);
       insertEffect(id, 'wild_shape', 'Forma Selvagem', beast.key, [beast.hp], false);
@@ -137,6 +148,7 @@ module.exports = function registerEffects(api, { sendChar, ensureChar }) {
       if (!hasTrait) fail('Este personagem não possui Companheiro Selvagem.');
       const beast = findBeast((req.body || {}).beastKey);
       if (!beast || !beast.familiar) fail('Esta fera não pode ser familiar.');
+      requireSeen(id, beast);
       spendResource(id, (n) => n === 'Forma Selvagem', 'Sem usos de Forma Selvagem.');
       db.prepare("DELETE FROM active_effects WHERE character_id=? AND kind='familiar'").run(id);
       insertEffect(id, 'familiar', 'Companheiro Selvagem', beast.key, [beast.hp], false);
@@ -199,6 +211,18 @@ module.exports = function registerEffects(api, { sendChar, ensureChar }) {
     } else {
       list = BEASTS.filter((b) => b.familiar === true);
     }
-    res.json([...list].sort(mode === 'wild_shape' ? byCrDescThenName : byCrThenName));
+    const seen = seenKeys(id);
+    res.json([...list].sort(mode === 'wild_shape' ? byCrDescThenName : byCrThenName)
+      .map((b) => ({ ...b, seen: seen.has(b.key) })));
+  });
+
+  api.post('/characters/:id/seen-beasts', (req, res) => {
+    const id = +req.params.id;
+    if (!ensureChar(id, res)) return;
+    mutate(res, id, sendChar, () => {
+      const beast = findBeast((req.body || {}).beastKey);
+      if (!beast) fail('Fera não encontrada.');
+      db.prepare('INSERT OR IGNORE INTO seen_beasts (character_id, beast_key) VALUES (?, ?)').run(id, beast.key);
+    });
   });
 };

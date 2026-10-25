@@ -53,6 +53,7 @@ export const api = {
   endEffect: (id, effectId) => req('DELETE', `/characters/${id}/effects/${effectId}`),
   getBeastOptions: (id, mode, cr) =>
     req('GET', `/characters/${id}/beast-options?mode=${encodeURIComponent(mode)}${cr != null ? `&cr=${encodeURIComponent(cr)}` : ''}`),
+  markBeastSeen: (id, beastKey) => req('POST', `/characters/${id}/seen-beasts`, { beastKey }),
 
   getLevelup: (id) => req('GET', `/characters/${id}/levelup`),
   applyLevelup: (id, payload) => req('POST', `/characters/${id}/levelup`, payload),

@@ -2,6 +2,7 @@
 // Rode com: node server/seed.js  (recria as tabelas e repopula do zero).
 const { db, initSchema, transaction } = require('./db');
 const { CATALOG } = require('./spell_catalog_data');
+const { DEFAULT_SEEN_BEASTS } = require('./seen_beasts_data');
 
 initSchema(); // cria as tabelas antes de preparar os statements abaixo
 
@@ -9,7 +10,7 @@ initSchema(); // cria as tabelas antes de preparar os statements abaixo
 // Helpers de insercao
 // ---------------------------------------------------------------------------
 function resetDb() {
-  const tables = ['active_effects', 'levelup_guide', 'wild_shapes', 'lore', 'traits', 'resources',
+  const tables = ['seen_beasts', 'active_effects', 'levelup_guide', 'wild_shapes', 'lore', 'traits', 'resources',
     'items', 'spell_slots', 'spells', 'spell_catalog', 'skills', 'saves', 'abilities', 'characters'];
   db.exec('PRAGMA foreign_keys = OFF;');
   for (const t of tables) db.exec(`DELETE FROM ${t};`);
@@ -492,6 +493,15 @@ function seedLevelupGuides() {
   }
 }
 
+// Bichos que cada personagem ja viu (Forma Selvagem / Invocar Animais / familiar).
+function seedSeenBeasts() {
+  const ins = db.prepare('INSERT OR IGNORE INTO seen_beasts (character_id, beast_key) VALUES (?, ?)');
+  for (const [name, keys] of Object.entries(DEFAULT_SEEN_BEASTS)) {
+    const c = db.prepare('SELECT id FROM characters WHERE name=?').get(name);
+    if (c) keys.forEach((k) => ins.run(c.id, k));
+  }
+}
+
 // ---------------------------------------------------------------------------
 function run() {
   transaction(() => {
@@ -500,6 +510,7 @@ function run() {
     seedKael();
     seedLevelupGuides();
     seedSpellCatalog();
+    seedSeenBeasts();
   });
   const n = db.prepare('SELECT COUNT(*) c FROM characters').get().c;
   const s = db.prepare('SELECT COUNT(*) c FROM spells').get().c;

@@ -49,3 +49,4 @@ All images come from Wikimedia Commons, downloaded as ~480px JPEG thumbnails. Li
 | cavalo-marinho.jpg | Cliff | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Longsnout_Seahorse_(Hippocampus_reidi).jpg |
 | aranha.jpg | Robert Flogaus-Faust | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Araneus_diadematus_RF.jpg |
 | doninha.jpg | Keven Law | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mustela_nivalis_-British_Wildlife_Centre-4.jpg |
+| cachorro.jpg | Yana Mishina and Denis Radkov | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Englishmastiff.jpg |

@@ -20,6 +20,20 @@ const T = {
 };
 
 const BEASTS = [
+  // ---- ND 1/8 ---------------------------------------------------------------
+  {
+    // SRD "Mastiff": the common dog stat block.
+    key: 'cachorro', name: 'Cachorro (Mastim)', type: 'besta', size: 'Médio', cr: '1/8',
+    ac: 12, hp: 5, speed: { walk: '12m' },
+    abilities: { FOR: 13, DES: 14, CON: 12, INT: 3, SAB: 12, CAR: 7 },
+    senses: 'Percepção passiva 13',
+    multiattack: null,
+    attacks: [
+      { name: 'Mordida', bonus: 3, damage: '1d6+1', damageType: 'perfurante', notes: 'Se o alvo for uma criatura, faz um teste de resistência de Força CD 11 ou fica caído.' },
+    ],
+    traits: [T.keenHearingSmell],
+    familiar: false, emoji: '🐕', photo: 'cachorro.jpg',
+  },
   // ---- ND 1/4 ---------------------------------------------------------------
   {
     key: 'lobo', name: 'Lobo', type: 'besta', size: 'Médio', cr: '1/4',

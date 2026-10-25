@@ -33,6 +33,8 @@ function getCharacter(id) {
   const wildShapes = db.prepare('SELECT id, name, hp, ac, speed, notes FROM wild_shapes WHERE character_id=? ORDER BY sort_order').all(id);
 
   const { effects, concentration } = getEffects(id);
+  const seenBeasts = db.prepare('SELECT beast_key FROM seen_beasts WHERE character_id=? ORDER BY beast_key').all(id)
+    .map((r) => r.beast_key);
 
   return {
     ...c,
@@ -40,7 +42,7 @@ function getCharacter(id) {
     coins: { cp: c.cp, sp: c.sp, ep: c.ep, gp: c.gp, pp: c.pp },
     abilities, saves, skills, spells, spellSlots, items, resources, traits, lore, wildShapes,
     slotActions: slotActionsFor(c.klass, maxSlot),
-    effects, concentration,
+    effects, concentration, seenBeasts,
     nextLevel: getGuideMeta(c.klass, c.level + 1),
   };
 }
