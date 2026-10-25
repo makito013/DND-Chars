@@ -9,7 +9,7 @@ initSchema(); // cria as tabelas antes de preparar os statements abaixo
 // Helpers de insercao
 // ---------------------------------------------------------------------------
 function resetDb() {
-  const tables = ['levelup_guide', 'wild_shapes', 'lore', 'traits', 'resources',
+  const tables = ['active_effects', 'levelup_guide', 'wild_shapes', 'lore', 'traits', 'resources',
     'items', 'spell_slots', 'spells', 'spell_catalog', 'skills', 'saves', 'abilities', 'characters'];
   db.exec('PRAGMA foreign_keys = OFF;');
   for (const t of tables) db.exec(`DELETE FROM ${t};`);
@@ -173,7 +173,7 @@ function seedBiorn() {
   // Itens
   [
     ['Espadao Sagrado', 'Arma (Duas Maos)', 1, '2d6+3 Cortante', 'Pesada, Duas Maos. Presente da Igreja de Lathander. Estilo Armas Grandes: relanca 1s e 2s no dano.'],
-    ['Cota de Aneis (Ring Mail)', 'Armadura Pesada', 1, 'CA 14', 'Desvantagem em Furtividade. Tank de linha de frente.'],
+    ['Cota de Malha (Chain Mail)', 'Armadura Pesada', 1, 'CA 16', 'Armadura pesada: CA 16 fixa, não soma Destreza. Exige FOR 13; abaixo disso perde 3m de deslocamento. Desvantagem em testes de Furtividade. Vestir leva 10 minutos e tirar leva 5, então não dá para colocar às pressas numa emboscada durante o descanso.'],
     ['Simbolo Sagrado de Lathander', 'Foco Magico', 1, '—', 'Foco magico para conjurar magias paladinas.'],
     ['Roupas de Frio Severo', 'Equipamento', 1, '—', 'Evita Exaustao em regioes gelidas.'],
     ['Estacas de Madeira', 'Equipamento', 5, '—', 'Com malho: para imobilizar/finalizar vampiros.'],
@@ -183,20 +183,20 @@ function seedBiorn() {
 
   // Recursos de classe
   [
-    ['Cura pelas Maos', 'Voce tem uma reserva de energia curativa que se renova a cada descanso longo, com um total de PV igual ao seu nivel de paladino x 5 (nivel 3 = 15 PV). Como uma acao, voce pode tocar uma criatura e distribuir PV dessa reserva para restaurar seus pontos de vida, ate o maximo restante na reserva. Alternativamente, pode gastar 5 PV da reserva para curar o alvo de uma doenca ou neutralizar um veneno que o afeta (esses 5 PV nao restauram vida, so removem a condicao). Nao funciona em mortos-vivos nem construtos.', 15, 15, 'PV', 'long'],
+    ['Cura pelas Maos', 'Você tem uma reserva de energia curativa que se renova a cada descanso longo, com um total de PV igual ao seu nível de paladino x 5. Como uma ação, você pode tocar uma criatura e distribuir PV dessa reserva para restaurar seus pontos de vida, até o máximo restante na reserva. Alternativamente, pode gastar 5 PV da reserva para curar o alvo de uma doença ou neutralizar um veneno que o afeta (esses 5 PV não restauram vida, só removem a condição). Não funciona em mortos-vivos nem construtos.', 15, 15, 'PV', 'long'],
     ['Canalizar Divindade', 'Sua conexao divina permite canalizar energia para efeitos magicos. Voce tem 1 uso no nivel 3 (recupera em descanso curto ou longo). O Juramento da Vinganca oferece duas opcoes: Inimizade Jurada (acao bonus) — marca uma criatura que voce possa ver em 3m; por 1 minuto voce tem vantagem em todas as jogadas de ataque contra ela (termina se ela cair inconsciente ou morrer); e Abjurar Inimigo (acao) — escolhe uma criatura em 18m; ela faz um teste de resistencia de Sabedoria (mortos-vivos e corruptores tem desvantagem). Falhando, fica amedrontada e com deslocamento 0 por 1 minuto; passando, apenas fica com metade do deslocamento nesse periodo.', 2, 2, 'usos', 'both'],
-    ['Rugido Assustador (Leonin)', 'Traco racial Leonin. Como uma acao bonus, voce solta um rugido feroz. Cada inimigo a ate 3m que possa ouvi-lo deve fazer um teste de resistencia de Sabedoria (CD = 8 + seu bonus de proficiencia + seu modificador de Constituicao, CD 13). Se falhar, a criatura fica amedrontada de voce ate o fim do seu proximo turno. Depois de usar, voce precisa de um descanso curto ou longo para usar novamente.', 1, 1, 'usos', 'both'],
+    ['Rugido Assustador (Leonin)', 'Traço racial Leonin. Como uma ação bônus, você pode soltar um rugido especialmente ameaçador. Criaturas de sua escolha a até 3 metros de você que podem ouvi-lo devem ter sucesso em um teste de resistência de Sabedoria ou ficar com medo de você até o final de seu próximo turno. A CD do teste de resistência é igual a 8 + seu bônus de proficiência + seu modificador de Constituição. Depois de usar essa característica, você não pode usá-la novamente até terminar um descanso curto ou longo.', 1, 1, 'usos', 'both'],
     ['Sentido Divino', 'A presenca de um mal sobrenatural agride seus sentidos. Como uma acao, ate o fim do seu proximo turno, voce sente a localizacao (mas nao a identidade) de qualquer celestial, corruptor ou morto-vivo a ate 18m que nao esteja atras de cobertura total, e detecta se ha lugares ou objetos consagrados ou profanados por perto. Voce pode usar este traco um numero de vezes igual a 1 + seu modificador de Carisma (3 usos), recuperando todos apos um descanso longo.', 3, 3, 'usos', 'long'],
   ].forEach((r, i) => insResource.run(cid, r[0], r[1], r[2], r[3], r[4], r[5], i));
 
   // Tracos
   [
-    ['race', 'Rugido Assustador', 'Acao Bonus, 1x/descanso: inimigos em 3m passam em Sabedoria CD 13 ou ficam Amedrontados.'],
-    ['race', 'Garras Formidaveis', 'Armas naturais: 1d4 + FOR de dano Cortante (ataque +5).'],
+    ['race', 'Rugido Assustador', 'Como uma ação bônus, você pode soltar um rugido especialmente ameaçador. Criaturas de sua escolha a até 3 metros de você que podem ouvi-lo devem ter sucesso em um teste de resistência de Sabedoria ou ficar com medo de você até o final de seu próximo turno. A CD do teste de resistência é igual a 8 + seu bônus de proficiência + seu modificador de Constituição. Depois de usar essa característica, você não pode usá-la novamente até terminar um descanso curto ou longo.'],
+    ['race', 'Garras Formidaveis', 'Armas naturais: 1d4 + mod. de FOR de dano Cortante. Ataque = mod. de FOR + bônus de proficiência.'],
     ['race', 'Visao no Escuro', '18 metros.'],
     ['race', 'Deslocamento Leonin', '10,5 metros por turno.'],
     ['class', 'Sentido Divino', 'Detecta presencas fortes de mortos-vivos, corruptores e celestiais proximos.'],
-    ['class', 'Cura pelas Maos', 'Reserva de 15 PV (Nivel x 5). Toque para curar ou gastar 5 PV para remover doenca/veneno.'],
+    ['class', 'Cura pelas Maos', 'Reserva de PV = nível de paladino x 5 (atualiza a cada level-up). Toque para curar ou gastar 5 PV para remover doença/veneno.'],
     ['class', 'Estilo de Luta: Armas Grandes', 'Ao rolar 1 ou 2 no dado de dano de arma de duas maos, relance e use o novo resultado.'],
     ['class', 'Destruicao Divina (Divine Smite)', 'Ao acertar corpo a corpo, gaste 1 espaco de magia: +2d8 Radiante (+3d8 contra mortos-vivos/corruptores).'],
     ['subclass', 'Inimizade Jurada (Canalizar Divindade)', 'AB: marca uma criatura em 3m. Por 1 minuto, vantagem em TODOS os ataques contra ela.'],
@@ -358,17 +358,18 @@ function seedKael() {
 
   // Recursos (Forma Selvagem recarrega em curto E longo — decisao 6)
   [
-    ['Forma Selvagem', 'Como uma acao bonus, voce pode assumir magicamente a forma de uma besta que ja tenha visto. Voce tem 2 usos, recuperados em um descanso curto ou longo. No nivel 3 (Circulo da Lua) pode assumir feras com ND ate 1, sem voo nem natacao inicialmente (a partir do 6o nivel isso muda). Voce mantem seu alinhamento, personalidade, INT/SAB/CAR e a capacidade de falar apenas se a forma permitir. Ganha os PV e Dados de Vida da besta; ao chegar a 0 PV na forma, volta a sua forma normal com os PV que tinha antes de se transformar (o dano excedente transborda). Pode permanecer transformado por horas iguais a metade do seu nivel de druida.', 2, 2, 'usos', 'both'],
+    ['Forma Selvagem', 'Como uma acao bonus, voce pode assumir magicamente a forma de uma besta que ja tenha visto. Voce tem 2 usos, recuperados em um descanso curto ou longo. No Circulo da Lua o ND maximo e 1 ate o nivel 5; a partir do nivel 6 passa a ser nivel de druida / 3 (arredondado para baixo). Formas com deslocamento de natacao estao liberadas desde o nivel 4; formas com voo, so a partir do nivel 8. Voce mantem seu alinhamento, personalidade, INT/SAB/CAR e a capacidade de falar apenas se a forma permitir. Ganha os PV e Dados de Vida da besta; ao chegar a 0 PV na forma, volta a sua forma normal com os PV que tinha antes de se transformar (o dano excedente transborda). Pode permanecer transformado por horas iguais a metade do seu nivel de druida.', 2, 2, 'usos', 'both'],
     ['Passo Nebuloso (Fey Touched)', 'Concedido pelo talento Toque Feerico (Fey Touched). Voce pode conjurar Passo Nebuloso uma vez de graca, sem gastar espaco de magia, recuperando esse uso apos um descanso longo. Passo Nebuloso: como acao bonus, voce se envolve em uma nevoa prateada e se teleporta ate 9m para um espaco desocupado que possa ver. Alem deste uso gratuito, voce ainda pode conjura-la normalmente gastando um espaco de magia de nivel 2 ou superior.', 1, 1, 'usos', 'long'],
   ].forEach((r, i) => insResource.run(cid, r[0], r[1], r[2], r[3], r[4], r[5], i));
 
   [
     ['race', 'Talento Feerico (Fey Touched)', '+1 SAB (ja incluido). Aprende Passo Nebuloso 1x/dia gratis + 1 magia de Encantamento/Adivinhacao.'],
     ['race', 'Pericia Extra', 'Proficiencia adicional em Sobrevivencia.'],
-    ['class', 'Forma Selvagem (Circulo da Lua)', '2x por descanso: vira animal (ND <= 1) como Acao Bonus. Assume os PV do animal; ao chegar a 0 volta ileso.'],
+    ['class', 'Forma Selvagem (Circulo da Lua)', 'Vira fera como ação bônus, 2x por descanso curto ou longo. ND máximo: 1 até o nível 5 e nível de druida / 3 a partir do 6. Formas que nadam desde o nível 4, que voam só a partir do 8. Usa os PV da fera; ao chegar a 0 volta à forma normal e o dano que sobrar passa para você.'],
     ['class', 'Companheiro Selvagem (Tasha)', 'Gasta 1 uso de Forma Selvagem para invocar um Familiar magico por horas.'],
-    ['class', 'Conjuracao Druidica', 'Conhece toda a lista de druida; prepara 6 magias/dia. Atributo: Sabedoria. Foco: Bordao.'],
+    ['class', 'Conjuracao Druidica', 'Conhece toda a lista de druida; prepara mod. de Sabedoria + nível de druida magias por dia (mínimo 1), trocando a cada descanso longo. Atributo: Sabedoria. Foco: Bordão.'],
     ['class', 'Lingua Druidica', 'Idioma secreto conhecido apenas por druidas.'],
+    ['subclass', 'Forma Selvagem de Combate (Círculo da Lua)', 'Você assume a Forma Selvagem como ação bônus, em vez de ação. Enquanto estiver transformado, pode usar uma ação bônus para gastar um espaço de magia e recuperar 1d8 PV por nível do espaço gasto (espaço de 1º nível = 1d8, de 2º = 2d8, e assim por diante).\n\nExemplo de uso: em forma de urso e com pouca vida, você gasta um espaço de 2º nível como ação bônus, cura 2d8 e ainda ataca com a ação normal no mesmo turno.'],
   ].forEach((t, i) => insTrait.run(cid, t[0], t[1], t[2], i));
 
   // Formas selvagens de referencia (ND <= 1)
@@ -395,7 +396,8 @@ function seedKael() {
 // ===========================================================================
 // GUIA DE LEVEL-UP (data-driven, por classe + nivel alvo)
 // Tipos de passo suportados pelo frontend:
-//   info      -> {title, body}                      (texto explicativo)
+//   info      -> {title, body, trait?}              (texto explicativo; `trait` opcional =
+//               {category, name, description} vira entrada em Tracos & Caracteristicas)
 //   hp        -> {title, body, average, dice}       (input de novo PV maximo)
 //   choice    -> {title, body, options:[...]}       (radio de opcoes; guardado como nota)
 //   spells    -> {title, body, spells:[{...}]}      (checkbox para adicionar magias conhecidas)
@@ -404,7 +406,9 @@ function seedKael() {
 //   slots     -> {title, body, slots:[{level,total}]} (aplica novos totais de espaco)
 //   resource  -> {title, body, resourceName, max}   (ajusta max de um recurso existente)
 //   checklist -> {title, items:[...]}               (lembrete)
-// O passo do tipo hp/slots/spells/resource tem efeito no POST /levelup; os demais sao informativos.
+// O passo do tipo hp/slots/spells/resource tem efeito no POST /levelup, assim como o campo `trait`
+// de qualquer passo; o resto e informativo. O POST tambem recalcula sozinho o que soma o bonus de
+// proficiencia (salvaguardas/pericias proficientes, CD/ataque de magia, passivos).
 // ===========================================================================
 function seedLevelupGuides() {
   const guides = [
@@ -420,18 +424,18 @@ function seedLevelupGuides() {
     ]],
     ['Paladino', 5, 'Nivel 5 — Ataque Extra (Power Spike!)', [
       { type: 'hp', title: 'Pontos de Vida', body: 'Role 1d10 + 2 (media +8).', average: 8, dice: '1d10+2' },
-      { type: 'info', title: 'Bonus de Proficiencia sobe (+2 -> +3)', body: 'Recalcule TUDO que usa proficiencia: ataques, ataque magico, CD de magia (agora 13+), salvaguardas e pericias proficientes. Cura pelas Maos passa a 25 PV.' },
-      { type: 'info', title: 'Ataque Extra', body: 'Ao usar a acao de Ataque, ataca DUAS vezes. Pode aplicar Destruicao Divina em cada acerto.' },
+      { type: 'info', title: 'Bonus de Proficiencia sobe (+2 -> +3)', body: 'Seu bonus de proficiencia subiu de +2 para +3. Ele entra em TUDO em que voce e proficiente: ataques corpo a corpo, ataques a distancia, ataque com magia, salvaguardas proficientes e pericias proficientes. A CD das suas magias usa a mesma conta: 8 + bonus de proficiencia + mod. de Carisma.\n\nExemplo: um ataque de espada que antes somava +2 de proficiencia agora soma +3, e o mesmo vale para cada pericia marcada como proficiente na ficha. Refaca essas contas linha por linha antes de seguir para o proximo passo.' },
+      { type: 'info', title: 'Ataque Extra', body: 'Quando voce usa a acao Atacar no seu turno, agora faz DOIS ataques em vez de um. Isso vale so para a acao Atacar: nao multiplica ataques de oportunidade nem ataques bonus vindos de outras fontes. Destruicao Divina pode ser aplicada em qualquer acerto com arma que cause dano, e cada uso gasta 1 espaco de magia — o limite real e quantos espacos voce ainda tem, nao quantos ataques fez.\n\nExemplo: voce ataca duas vezes e acerta as duas. Pode gastar 1 espaco para aplicar Destruicao Divina no primeiro acerto e mais 1 no segundo, mas ai ja foram dois dos seus espacos do dia.', trait: { category: 'class', name: 'Ataque Extra', description: 'Quando você usa a ação Atacar no seu turno, faz dois ataques em vez de um. Vale só para a ação Atacar: ataque de oportunidade e ataque bônus (como o do Great Weapon Master) continuam sendo um cada. Destruição Divina pode ser aplicada em cada acerto, gastando 1 espaço de magia por uso.\n\nExemplo de uso: você ataca duas vezes com o espadão. Pode decidir o -5/+10 do Great Weapon Master ataque a ataque, e se o primeiro golpe derrubar o inimigo, o segundo pode ir em outro alvo ao alcance.' } },
       { type: 'slots', title: 'Novos Espacos de Magia', body: 'Desbloqueia magias de 2o nivel.', slots: [{ level: 1, total: 4 }, { level: 2, total: 2 }] },
-      { type: 'spells', title: 'Novas Magias do Juramento (automaticas)', body: 'Adicione estas magias sempre preparadas do Juramento da Vinganca:', spells: [
+      { type: 'spells', title: 'Novas Magias do Juramento (automaticas)', body: 'Estas magias sao sempre preparadas: elas nao ocupam vaga no seu limite diario de magias preparadas. Diferente das magias normais, que voce escolhe e troca a cada descanso longo, estas ficam fixas na ficha por causa do Juramento da Vinganca. Para lancar basta ter um espaco de magia livre do nivel delas ou maior.\n\nExemplo: o alvo principal e um humanoide — voce gasta um espaco de 2o nivel em Imobilizar Pessoa sem ter usado nenhuma escolha de magia preparada nela, e guarda Passo Nebuloso para escapar de um cerco com a acao bonus.', spells: [
         { name: 'Imobilizar Pessoa', level: 2, school: 'Encantamento', concentration: true, always_prepared: true, prepared: true, description: 'Paralisa um humanoide (Sabedoria CD). Ataques corpo a corpo a 1,5m sao criticos automaticos.' },
         { name: 'Passo Nebuloso', level: 2, school: 'Conjuracao', always_prepared: true, prepared: true, description: 'AB: teleporte 9m para ponto visivel.' } ] },
-      { type: 'resource', title: 'Cura pelas Maos', body: 'Atualiza a reserva para 25 PV (Nivel x 5).', resourceName: 'Cura pelas Maos', max: 25 },
+      { type: 'resource', title: 'Cura pelas Maos', body: 'A reserva de Cura pelas Maos vale sempre nivel de paladino x 5 pontos de vida, e ela so recarrega em um descanso longo. Voce gasta pontos dessa reserva tocando um alvo, na quantidade que quiser, ate zerar.\n\nExemplo: refaca a conta com o seu nivel novo e anote o total. Se voce curar 12 pontos numa luta, o que sobrar continua disponivel ate o proximo descanso longo.', resourceName: 'Cura pelas Maos', max: 25 },
       { type: 'checklist', title: 'Checklist', items: ['PV atualizado', 'Proficiencia +3 aplicada em tudo', 'Anotei Ataque Extra', 'Espacos: 4 de Nv1 e 2 de Nv2', 'Adicionei Imobilizar Pessoa e Passo Nebuloso', 'Cura pelas Maos = 25'] },
     ]],
     ['Paladino', 6, 'Nivel 6 — Aura de Protecao', [
       { type: 'hp', title: 'Pontos de Vida', body: 'Role 1d10 + 2 (media +8).', average: 8, dice: '1d10+2' },
-      { type: 'info', title: 'Aura de Protecao', body: 'Voce e aliados a 3m ganham bonus igual ao seu mod de CAR em TODAS as salvaguardas (aura passiva, sempre ativa).' },
+      { type: 'info', title: 'Aura de Protecao', body: 'Voce e aliados a 3m ganham bonus igual ao seu mod de CAR em TODAS as salvaguardas (aura passiva, sempre ativa).', trait: { category: 'class', name: 'Aura de Proteção', description: 'Enquanto você estiver consciente, você e criaturas amigáveis a até 3 metros de você somam o seu modificador de Carisma (mínimo +1) em todos os testes de resistência. A aura é passiva e sempre ativa: não gasta ação nem recurso.\n\nExemplo de uso: o aliado ao seu lado precisa passar num teste de Sabedoria contra medo e soma o seu mod. de Carisma ao resultado. Ficar perto do grupo em lutas contra conjuradores faz muita diferença.' } },
       { type: 'resource', title: 'Cura pelas Maos', body: 'Atualiza para 30 PV.', resourceName: 'Cura pelas Maos', max: 30 },
       { type: 'info', title: 'Magias Preparadas', body: 'Com CAR +3: prepara ate 6 magias/dia. Espacos sem mudanca (4 de Nv1, 2 de Nv2).' },
       { type: 'checklist', title: 'Checklist', items: ['PV atualizado', 'Anotei Aura de Protecao', 'Magias preparadas = 6', 'Cura pelas Maos = 30'] },
@@ -439,7 +443,7 @@ function seedLevelupGuides() {
     ['Paladino', 7, 'Nivel 7 — Perseguidor Implacavel', [
       { type: 'hp', title: 'Pontos de Vida', body: 'Role 1d10 + 2 (media +8).', average: 8, dice: '1d10+2' },
       { type: 'slots', title: 'Espacos de Magia', body: 'Ganha mais um espaco de 2o nivel.', slots: [{ level: 1, total: 4 }, { level: 2, total: 3 }] },
-      { type: 'info', title: 'Perseguidor Implacavel', body: 'Ao acertar um ataque de oportunidade, move ate metade do deslocamento sem provocar ataques de oportunidade.' },
+      { type: 'info', title: 'Perseguidor Implacavel', body: 'Ao acertar um ataque de oportunidade, move ate metade do deslocamento sem provocar ataques de oportunidade.', trait: { category: 'subclass', name: 'Perseguidor Implacável', description: 'Quando você acerta uma criatura com um ataque de oportunidade, pode se mover até metade do seu deslocamento logo após o ataque, como parte da mesma reação. Esse movimento não provoca ataques de oportunidade.\n\nExemplo de uso: o inimigo tenta fugir de você; você acerta o ataque de oportunidade e anda atrás dele na hora, ficando colado para atacar de novo no seu turno.' } },
       { type: 'resource', title: 'Cura pelas Maos', body: 'Atualiza para 35 PV.', resourceName: 'Cura pelas Maos', max: 35 },
       { type: 'checklist', title: 'Checklist', items: ['PV atualizado', 'Anotei Perseguidor Implacavel', 'Espacos Nv2 = 3', 'Cura pelas Maos = 35'] },
     ]],
@@ -464,20 +468,23 @@ function seedLevelupGuides() {
     ]],
     ['Druida', 5, 'Nivel 5 — Magias de Nivel 3 (Grande Salto!)', [
       { type: 'hp', title: 'Pontos de Vida', body: 'Role 1d8 + 2 (media +7).', average: 7, dice: '1d8+2' },
-      { type: 'info', title: 'Bonus de Proficiencia +3', body: 'Recalcule ataques, CD (agora 14+), salvaguardas e pericias proficientes.' },
+      { type: 'info', title: 'Bonus de Proficiencia +3', body: 'Seu bonus de proficiencia subiu de +2 para +3 e entra em TUDO em que voce e proficiente: ataques, salvaguardas proficientes e pericias proficientes. A CD das suas magias usa a conta 8 + bonus de proficiencia + mod. de Sabedoria, e o bonus de ataque com magia e bonus de proficiencia + mod. de Sabedoria.\n\nExemplo: uma pericia proficiente que somava +2 de proficiencia agora soma +3. Refaca a CD e o ataque magico da ficha usando as formulas acima, em vez de copiar o numero antigo.' },
       { type: 'slots', title: 'Espacos de Magia', body: 'Desbloqueia magias de 3o nivel.', slots: [{ level: 1, total: 4 }, { level: 2, total: 3 }, { level: 3, total: 2 }] },
-      { type: 'spells', title: 'Magias de Nivel 3 desbloqueadas', body: 'Escolha ao menos 2 para conhecer:', spells: [
-        { name: 'Raio de Trovao (Call Lightning)', level: 3, school: 'Conjuracao', concentration: true, description: 'Invoca nuvem; 3d10 Eletrico em coluna a cada turno como acao.' },
-        { name: 'Invocar Animais', level: 3, school: 'Conjuracao', concentration: true, description: 'Convoca 8 feras CR 1/4, 4 CR 1/2, 2 CR 1 ou 1 CR 2.' },
-        { name: 'Crescimento de Vegetacao', level: 3, school: 'Transmutacao', description: 'Area de 18m vira terreno dificil. 1h, sem concentracao.' },
-        { name: 'Ventos Protetores', level: 3, school: 'Evocacao', concentration: true, description: 'Projeteis a distancia tem desvantagem contra voce. 10 min.' } ] },
+      { type: 'spells', title: 'Magias de Nivel 3 desbloqueadas', body: 'Voce desbloqueou magias de 3o nivel. O druida nao "aprende" uma lista fixa: ele prepara magias a cada descanso longo, na quantidade mod. de Sabedoria + nivel de druida, escolhendo da lista inteira da classe. Marque abaixo as que quiser deixar anotadas na ficha como suas opcoes de 3o nivel — o recomendado e comecar com pelo menos 2.\n\nExemplo: voce prepara Relampago Convocado hoje e a sessao vira uma exploracao sem combate. No proximo descanso longo voce troca por Crescimento de Vegetacao sem perder nada — as duas continuam disponiveis para preparar.', spells: [
+        { name: 'Relampago Convocado (Call Lightning)', level: 3, school: 'Conjuracao', concentration: true, description: 'Cria uma nuvem de tempestade; como acao, invoca um raio de 3d10 Eletrico numa coluna (teste de Destreza reduz a metade), repetivel a cada turno. Concentracao, ate 10 minutos.' },
+        { name: 'Invocar Animais', level: 3, school: 'Conjuracao', concentration: true, description: 'Convoca feras feericas que obedecem seus comandos: 8 de ND 1/4, 4 de ND 1/2, 2 de ND 1 ou 1 de ND 2. Concentracao, ate 1 hora.' },
+        { name: 'Crescimento de Vegetacao', level: 3, school: 'Transmutacao', description: 'Instantanea, sem concentracao: faz plantas crescerem numa area de 30m, que vira terreno dificil, ou enriquece meio quilometro de terra por 1 ano.' },
+        { name: 'Muralha de Vento', level: 3, school: 'Evocacao', concentration: true, description: 'Parede de vento forte de ate 15m: quem atravessa faz teste de Forca ou sofre 3d8 Concussao, e projeteis pequenos disparados a distancia sao desviados. Concentracao, ate 1 minuto.' } ] },
       { type: 'checklist', title: 'Checklist', items: ['PV atualizado', 'Proficiencia +3', 'Espacos de Nv3 anotados', 'Escolhi magias de Nv3'] },
     ]],
-    ['Druida', 6, 'Nivel 6 — Forma Selvagem Avancada', [
+    ['Druida', 6, 'Nivel 6 — Ataque Primitivo e Formas de ND 2', [
       { type: 'hp', title: 'Pontos de Vida', body: 'Role 1d8 + 2 (media +7).', average: 7, dice: '1d8+2' },
-      { type: 'info', title: 'Formas Selvagens melhoradas', body: 'ND <= 2 e agora pode voar e nadar! Novas formas: Aguia Gigante (CR 1, voo 24m) e Urso Polar (CR 2, 42 PV, mordida 2d8+5).' },
-      { type: 'choice', title: 'ASI ou Talento', body: 'Segundo ASI do druida. Sugestoes: War Caster, Resiliente (CON) ou Mobile.', options: ['+2 em um atributo', '+1 em dois atributos', 'Talento: War Caster', 'Talento: Resiliente (CON)', 'Outro (anotar)'] },
-      { type: 'checklist', title: 'Checklist', items: ['PV atualizado', 'ASI/Talento escolhido', 'Tabela de Formas Selvagens atualizada (ND<=2, voo/natacao)'] },
+      { type: 'info', title: 'Formas Selvagens de ND 2', body: 'No Circulo da Lua, a partir do nivel 6 o ND maximo da Forma Selvagem passa a ser nivel de druida / 3 (arredondado para baixo), o que libera feras de ND 2. As outras restricoes continuam: formas que nadam ja estao liberadas desde o nivel 4, mas formas que voam so no nivel 8. Este nivel NAO tem Aumento de Atributo para druida (o proximo e no nivel 8).\n\nExemplo: em vez do Urso Pardo (ND 1), voce pode virar Urso Polar ou Tigre-dentes-de-sabre, com mais PV e dano. Na agua, o Plesiossauro e a melhor opcao.' },
+      { type: 'info', title: 'Novas formas na lista', body: 'As feras de ND 2 passam a aparecer sozinhas na lista do botao Virar da Forma Selvagem, filtradas pelo seu nivel. O Urso Polar e o tanque, o Tigre-dentes-de-sabre causa mais dano quando consegue correr ate o alvo, e o Plesiossauro so vale a pena dentro da agua.\n\nExemplo: o combate comeca com o inimigo a uns 8 metros. Vire Tigre-dentes-de-sabre como acao bonus no turno seguinte, corra em linha reta e use o Bote para derruba-lo e morder de novo.' },
+      { type: 'info', title: 'Ataque Primitivo', body: 'Seus ataques em forma de fera passam a contar como magicos para superar resistencia e imunidade a ataques e dano nao magicos. O dano rolado nao muda: so impede que o inimigo corte o dano pela metade (ou ignore) por ele ser "nao magico".\n\nExemplo: lobisomens resistem a dano de armas comuns. Em forma de urso, suas garras agora causam dano cheio neles.', trait: { category: 'subclass', name: 'Ataque Primitivo (Círculo da Lua)', description: 'Seus ataques em forma de fera contam como mágicos para superar resistência e imunidade a ataques e dano não mágicos. O dano rolado não muda: o inimigo só deixa de cortar o dano pela metade (ou ignorá-lo) por ele ser "não mágico".\n\nExemplo de uso: lobisomens resistem a dano de armas comuns. Em forma de urso, suas garras agora causam dano cheio neles.' } },
+      { type: 'slots', title: 'Espacos de Magia', body: 'Ganha mais um espaco de 3o nivel.', slots: [{ level: 1, total: 4 }, { level: 2, total: 3 }, { level: 3, total: 3 }] },
+      { type: 'spells', title: 'Nova Magia Preparada', body: 'Voce prepara mod. de Sabedoria + nivel de druida magias por dia, entao cabe uma magia a mais a partir de agora. Escolha uma da lista de druida, de qualquer nivel que voce ja consiga lancar.\n\nExemplo: Dissipar Magia acaba com uma magia inimiga ativa; Respirar na Agua deixa o grupo inteiro explorar debaixo d\'agua por 24 horas.', suggested: ['Dissipar Magia', 'Protecao contra Energia', 'Respirar na Agua'] },
+      { type: 'checklist', title: 'Checklist', items: ['PV atualizado', 'Anotei Ataque Primitivo', 'Formas de ND 2 na lista (sem voo ate o nivel 8)', 'Espacos: 4 de Nv1, 3 de Nv2 e 3 de Nv3', 'Escolhi a magia preparada extra'] },
     ]],
   ];
   for (const [klass, level, title, steps] of guides) {

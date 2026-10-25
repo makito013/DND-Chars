@@ -62,8 +62,12 @@ export default function LevelUpWizard({ character, onClose, onApplied }) {
     const slots = [];
     const resources = [];
     const logParts = [];
+    const traits = [];
     let feat = null;
     steps.forEach((s, si) => {
+      // caracteristica de classe/subclasse ganha no nivel (ex.: Ataque Extra) vira
+      // entrada em Tracos & Caracteristicas, em vez de ficar so no texto do passo
+      if (s.trait && s.trait.name) traits.push(s.trait);
       if (s.type === 'slots' && Array.isArray(s.slots)) slots.push(...s.slots);
       if (s.type === 'resource' && s.resourceName) resources.push({ name: s.resourceName, max: s.max });
       if (s.type === 'choice' && choices[si]) {
@@ -73,7 +77,7 @@ export default function LevelUpWizard({ character, onClose, onApplied }) {
       }
     });
     const spells = [...autoSpells, ...picks];
-    return { hp_max: hpMax, slots, spells, resources, log: logParts.join(' | ') || null, feat };
+    return { hp_max: hpMax, slots, spells, resources, traits, log: logParts.join(' | ') || null, feat };
   }, [guide, steps, hpMax, autoSpells, picks, choices]);
 
   async function finish() {
@@ -235,6 +239,51 @@ function SpellStep({ step, autoSpells, picks, onRemovePick, onOpenCatalog }) {
   );
 }
 
+// Descricoes completas dos talentos oferecidos nos guias de level-up (server/seed.js),
+// para que a entrada gerada em Tracos & Caracteristicas (categoria feat) explique o
+// talento de verdade, em vez de um texto generico. Chave = nome do talento sem o
+// sufixo parentetico usado nas opcoes (ex.: "Great Weapon Master (+10 dano)" -> chave
+// "Great Weapon Master"), resolvida por baseFeatName().
+const FEAT_DESCRIPTIONS = {
+  'Great Weapon Master': `Você luta com armas corpo a corpo pesadas com força bruta, abrindo mão de precisão em troca de dano:
+- Golpe pesado: ao tirar um crítico ou reduzir uma criatura a 0 PV com uma arma corpo a corpo, você pode fazer um ataque corpo a corpo adicional como ação bônus.
+- -5/+10: antes de rolar uma jogada de ataque corpo a corpo com uma arma à qual é proficiente, você pode escolher sofrer -5 nessa jogada; se acertar, o dano recebe +10.
+
+Exemplo de uso: com machado grande e FOR alta (ataque normal +7, dano 1d12+4), ativar o -5/+10 vira +2 para acertar e 1d12+14 de dano se acertar. Compensa contra CA baixa/média ou quando já há vantagem; contra CA alta, melhor atacar normal.`,
+
+  'Sentinel': `Você se especializou em travar inimigos perto de si e proteger aliados:
+- Quando acerta um ataque de oportunidade, o deslocamento do alvo cai para 0 pelo resto do turno dele.
+- Criaturas provocam seu ataque de oportunidade mesmo usando a ação Desengajar.
+- Quando uma criatura a até 1,5m de você ataca alguém que não seja você (e você não está incapacitado), pode usar sua reação para fazer um ataque corpo a corpo contra ela.
+
+Exemplo de uso: na linha de frente, se o monstro tentar fugir de você, o deslocamento vai a 0 e ele não escapa; se em vez disso ele atacar o aliado ao seu lado, você reage e ataca o monstro antes de ele terminar a ação.`,
+
+  'War Caster': `Você praticou conjurar magias em pleno combate:
+- Vantagem em testes de resistência de Constituição para manter a concentração em uma magia ao sofrer dano.
+- Pode realizar os componentes somáticos de magias mesmo com as mãos ocupadas por armas e/ou escudo.
+- Quando uma criatura provoca um ataque de oportunidade seu, você pode usar sua reação para lançar uma magia contra ela (alcance toque ou tempo de conjuração de 1 ação), em vez do ataque de oportunidade normal.
+
+Exemplo de uso: concentrado em uma magia de buff e atingido por uma flechada, você testa Constituição com vantagem para não perder a concentração; quando um inimigo passa correndo por você, em vez do ataque de oportunidade comum, conjura uma magia de toque nele.`,
+
+  'Resiliente': `Escolha uma característica. Você ganha:
+- +1 nessa característica (até o máximo de 20).
+- Proficiência em testes de resistência com essa característica.
+
+Exemplo de uso: escolhendo Constituição, o atributo sobe em 1 e a salvaguarda de Constituição passa a contar com o bônus de proficiência — importante para não perder a concentração em magias ao sofrer dano.`,
+
+  'Fey Touched': `Seu contato com o Feywild concede poderes mágicos sutis:
+- +1 em Inteligência, Sabedoria ou Carisma (até o máximo de 20).
+- Aprende Passo Nebuloso (Misty Step) e mais uma magia de 1º nível da escola de Adivinhação ou Encantamento à sua escolha; ambas podem ser conjuradas uma vez por dia sem gastar espaço de magia (o uso gratuito recupera em um descanso longo). Usos extras gastam espaço de magia normalmente. O atributo de conjuração é o mesmo escolhido para o bônus.
+
+Exemplo de uso: como ação bônus, teleporta-se até 9m para um espaço desocupado que possa ver, de graça, uma vez por dia — guardando os espaços de magia reais para emergências ou usos extras.`,
+};
+
+// Normaliza o nome do talento removendo o sufixo parentetico usado nas opcoes do
+// guia (ex.: "(+10 dano)", "(CON)") para casar com as chaves de FEAT_DESCRIPTIONS.
+function baseFeatName(name) {
+  return name.replace(/\s*\([^)]*\)\s*$/, '').trim();
+}
+
 // Extrai um talento (feat) de um texto de opcao do passo `choice`, quando a
 // opcao escolhida comeca com "Talento:". ASI puro ("+2 em um atributo" etc.)
 // e a opcao generica "outro (anotar)" nao viram entrada em Tracos & Caracteristicas
@@ -244,7 +293,9 @@ function parseFeatChoice(text) {
   if (!text || !text.toLowerCase().startsWith('talento:')) return null;
   const name = text.slice(text.indexOf(':') + 1).trim();
   if (!name || name.toLowerCase().startsWith('outro')) return null;
-  return { name, description: 'Talento escolhido no level-up.' };
+  const description = FEAT_DESCRIPTIONS[baseFeatName(name)]
+    || 'Talento escolhido no level-up — descrição completa ainda não cadastrada; edite manualmente para detalhar.';
+  return { name, description };
 }
 
 // Busca um recurso do personagem pelo nome exato (bate com resourceName do steps_json).
@@ -310,6 +361,13 @@ function SummaryStep({ guide, character, hpMax, payload, steps }) {
               <li key={sp.name}>{sp.name}{sp.always_prepared ? ' (automática)' : ''}</li>
             ))}
           </ul>
+        </div>
+      )}
+
+      {payload.traits.length > 0 && (
+        <div className="summary-block">
+          <div className="summary-label">Novas características</div>
+          <ul>{payload.traits.map((t) => <li key={t.name}>{t.name}</li>)}</ul>
         </div>
       )}
 

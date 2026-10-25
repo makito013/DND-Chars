@@ -8,3 +8,6 @@ server/dnd.db-wal
 client/dist/
 .DS_Store
 *.log
+
+# superpowers (rascunhos de brainstorm e planos locais)
+.superpowers/
