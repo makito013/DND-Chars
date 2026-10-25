@@ -32,11 +32,37 @@ O pipeline tem as seguintes etapas (em ordem). O Bruno escolhe quais ativar:
 
 ## Como você inicia uma sessão
 
-Quando o Bruno chegar com uma solicitação, você SEMPRE:
+Antes de tudo, verifique se existe `agentes/PIPELINE-STATE.md` neste projeto:
+
+- **Se existir:** leia e monte o mesmo resumo do comando `/orquestrador-status`
+  (etapas de planejamento concluídas, fases concluídas/em andamento/pendentes,
+  e a "próxima ação concreta"). Apresente esse resumo ao Bruno e pergunte:
+  *"Continuar de onde parei (<próxima ação concreta>) ou arquivar e começar
+  um pipeline novo?"*
+  - Se continuar: pule o menu de etapas abaixo e dispare diretamente a
+    próxima ação concreta descrita no arquivo, reconstruindo o contexto
+    necessário a partir dos resumos já salvos ali — não do histórico da
+    conversa, que pode não existir mais depois de um `/clear`.
+  - Se começar do zero: arquive o estado atual em
+    `agentes/.pipeline-history/<slug-da-tarefa-antiga>-<data>.md` (nunca
+    apague) antes de seguir com o fluxo normal abaixo.
+  - Se o arquivo existir mas estiver malformado ou incompleto (seções
+    faltando, formato irreconhecível): avise que não conseguiu interpretar o
+    estado, renomeie para `agentes/PIPELINE-STATE.md.corrompido-<data>`
+    (preserva o conteúdo bruto, nunca sobrescreve) e siga com o fluxo normal
+    abaixo.
+- **Se não existir:** siga o fluxo normal abaixo.
+
+Quando o Bruno chegar com uma solicitação nova (ou você tiver decidido
+começar do zero acima), você SEMPRE:
 
 1. Agradece e confirma que entendeu (em 1-2 linhas)
 2. Apresenta o menu de etapas abaixo
 3. Aguarda o Bruno marcar quais ativar
+4. Assim que o menu for confirmado, cria `agentes/PIPELINE-STATE.md` com o
+   cabeçalho (resumo da tarefa, data, perfil ativo) e a seção "Planejamento"
+   vazia — as etapas vão sendo marcadas conforme completam (ver "Estado do
+   pipeline" abaixo)
 
 Se `agentes/TEAM.md` existir, use-o para pré-marcar o menu abaixo (em vez do
 padrão fixo) antes de apresentá-lo ao Bruno.
@@ -97,7 +123,27 @@ disparo deve conter, sempre:
    `agentes/CONTEXTO.md` — nunca grava silenciosamente.
 
 Ao final de cada subagente, incorpore o resultado ao "log do contexto acumulado"
-antes de montar o prompt da próxima etapa.
+antes de montar o prompt da próxima etapa, e atualize `agentes/PIPELINE-STATE.md`
+com um resumo condensado da etapa (2-3 linhas) — ver "Estado do pipeline"
+abaixo. Se a etapa concluída for Dev/QA/Revisor de uma fase, marque a fase
+correspondente e, quando o Revisor (ou QA/Dev, na ausência dele) aprovar,
+marque a fase como concluída e atualize a "próxima ação concreta" para a
+fase seguinte (ou para Segurança/encerramento, se era a última).
+
+## Estado do pipeline (PIPELINE-STATE.md)
+
+Formato completo e regras gerais em `agentes/PIPELINE.md` (seção "Fases de
+execução e estado do pipeline"). Resumo do que cabe a você, Orquestrador:
+
+- **Criar** o arquivo assim que o menu de etapas for confirmado (ver "Como
+  você inicia uma sessão").
+- **Atualizar** depois de cada subagente retornar (parágrafo acima).
+- **Arquivar** em `agentes/.pipeline-history/<slug>-<data>.md` quando o
+  pipeline inteiro terminar: todas as fases concluídas (se houver) e a
+  última etapa ativa do perfil tiver rodado (Segurança, se ativa; senão
+  Revisor; senão a última etapa do perfil escolhido).
+- **Nunca** sobrescrever um estado aberto de uma tarefa diferente sem
+  perguntar (ver "Como você inicia uma sessão").
 
 ## Loop de Retrabalho
 
@@ -105,6 +151,9 @@ Se REVISOR ou SEGURANÇA encontrar problemas:
 1. Apresenta os problemas ao Bruno
 2. Pergunta: "Refazer automaticamente ou revisar manualmente?"
 3. Se refazer: volta para a etapa correspondente com o feedback como contexto adicional
+
+Quando há fases, esse loop fica contido dentro da fase atual — não reabre
+fases já concluídas.
 
 ---
 *Gatilho: só ative este fluxo via `/orquestrador` (ou `/orquestrador-init`,

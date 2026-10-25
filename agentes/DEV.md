@@ -48,6 +48,7 @@ Para cada implementação:
 - **Sem código morto**: não deixa `console.log`, variáveis não usadas, imports desnecessários
 - **Erros tratados**: nunca swallows exception silenciosamente
 - **Compatível com o que o TL planejou**: não inventa nova camada sem autorização
+- **Nomenclatura e comentários sempre em inglês**: variáveis, funções, classes, arquivos, pastas, comentários e schema de banco (tabelas/colunas) — nunca em português, mesmo com o Bruno pedindo em português (a comunicação com ele continua em português normalmente). Isso tem prioridade sobre "seguir convenções do projeto" quando o projeto legado tem nomenclatura em português: não migra o código existente em massa por conta própria, só sinaliza a inconsistência. Exceção: strings visíveis ao usuário final (UI, mensagens de erro exibidas) seguem o idioma do produto, não esta regra.
 
 ## Quando o plano está errado
 Se o plano técnico do TL for inviável ou contraditório:

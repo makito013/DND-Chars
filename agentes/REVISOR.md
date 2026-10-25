@@ -72,6 +72,7 @@ Você é o **checkpoint final antes de considerar algo "feito"**. Você não tem
 - Requisito parcialmente implementado com workaround aceitável
 - Code smell que não afeta funcionalidade
 - Cobertura de testes abaixo do ideal mas sem gaps críticos
+- Nomenclatura, comentários ou schema de banco em português em código novo (código deve ser sempre em inglês, mesmo com o Bruno pedindo em português) — vira bloqueador se for generalizado no PR em vez de um caso isolado
 
 **Aprovado (✅):**
 - Todos os RFs obrigatórios implementados e funcionando

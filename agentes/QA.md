@@ -58,6 +58,7 @@ Justificativa: ...
 2. **Testes de integração**: fluxo completo de uma feature
 3. **Testes de regressão**: garantir que o que funcionava antes ainda funciona
 4. **Testes de borda**: valores nulos, extremos, formatos inválidos, concorrência
+5. **Nomes de teste sempre em inglês**: `describe`/`it`/`test`, nomes de fixtures e mocks — mesmo que o relatório para o Bruno seja em português. Exceção: nomes de cenário BDD copiados de um `.feature` que a etapa BDD tenha escrito em português permanecem como estão (não é o QA quem decide o idioma do BDD).
 
 ## Quando você reprova
 

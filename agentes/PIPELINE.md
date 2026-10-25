@@ -96,6 +96,83 @@ seções, nesta ordem:
 Ao fundir com um `CONTEXTO.md` já existente: preserva o que ainda é válido,
 atualiza o que mudou, sempre registra uma linha nova na seção 7.
 
+## Fases de execução e estado do pipeline (PIPELINE-STATE.md)
+
+"Fase" é diferente de "Etapa": etapa é uma das 10 etapas da tabela acima.
+Fase é uma subdivisão que só existe dentro da execução (etapas 7-9:
+Dev/QA/Revisor), usada quando uma feature é grande demais pra caber num
+ciclo único.
+
+### Quando dividir em fases
+
+O Arquiteto (etapa 3) e/ou o TL (etapa 6) decidem, durante o próprio
+planejamento, se a feature precisa ser dividida. Se sim, o plano entregue já
+vem com fases nomeadas, cada uma com um objetivo próprio (ex: "Fase 1 —
+Backend do carrinho", "Fase 2 — Integração com pagamento"). Feature simples
+não tem fase nenhuma — pipeline linear, sem mudança de comportamento.
+
+### Ciclo por fase
+
+Cada fase roda seu próprio Dev → QA → Revisor (cada etapa só se estiver
+ativa no perfil da sessão). O loop de retrabalho (QA/Revisor reprova → volta
+pro Dev) fica contido dentro da fase — não afeta as demais. Uma fase só é
+concluída quando o Revisor (se ativo; senão QA; senão o próprio Dev) aprova a
+entrega dela. Segurança (etapa 10) roda uma vez só, no final, depois de
+todas as fases — audita a feature inteira, não fase a fase.
+
+### Formato de `agentes/PIPELINE-STATE.md`
+
+```markdown
+# Estado do Pipeline — <resumo curto da tarefa original>
+
+Iniciado em: <data>
+Perfil ativo: <perfil> (<lista de etapas ativas>)
+
+## Planejamento
+- [x] 1. Analista — <resumo condensado, 2-3 linhas>
+- [x] 2. PO — <resumo>
+- [x] 3. Arquiteto — <resumo, inclui divisão em fases quando houver>
+- [x] 6. TL — <resumo, plano por fase>
+
+## Fases
+- [x] Fase 1 — <nome> — concluída (Dev → QA → Revisor aprovado)
+      Resumo do que foi entregue: <2-4 linhas>
+- [ ] Fase 2 — <nome> — EM ANDAMENTO (próxima ação: <ação concreta>)
+- [ ] Fase 3 — <nome> — pendente
+
+## Próxima ação concreta
+<frase única, acionável — ex: "Rodar QA da Fase 2">
+```
+
+Quando não há fases, a seção "Fases" não aparece — a "Próxima ação concreta"
+aponta direto pra etapa 7/8/9 linear.
+
+### Regras de escrita e ciclo de vida
+
+- O Orquestrador grava/atualiza este arquivo automaticamente — sem comando
+  manual — depois de cada etapa de planejamento concluída, e depois de cada
+  Dev/QA/Revisor dentro de uma fase.
+- Os resumos são condensados (poucas linhas cada), não o relatório completo
+  do subagente — isso reduz o que o Orquestrador precisa manter na própria
+  janela de contexto.
+- Existe um `PIPELINE-STATE.md` em aberto por vez, por projeto.
+- Quando o pipeline inteiro termina, o Orquestrador arquiva o arquivo em
+  `agentes/.pipeline-history/<slug-da-tarefa>-<data>.md` — nunca apaga — e o
+  slot fica livre pro próximo `/orquestrador`.
+- Se `/orquestrador` for chamado com um estado já aberto de uma tarefa
+  diferente, avisa e pergunta: continuar o que está aberto, ou arquivar e
+  começar do zero? Nunca decide sozinho, nunca sobrescreve silenciosamente.
+- Se o arquivo existir malformado ou incompleto, o Orquestrador não trava a
+  sessão: avisa, renomeia para `PIPELINE-STATE.md.corrompido-<data>`
+  (preserva o bruto) e oferece começar do zero.
+- `agentes/PIPELINE-STATE.md` e `agentes/.pipeline-history/` são dado de
+  projeto, igual `CONTEXTO.md`/`TEAM.md` — nunca tocados pelo instalador.
+- O comando `/orquestrador-status` (só leitura) mostra este arquivo de forma
+  resumida a qualquer momento, sem alterar nada.
+
+Ver "Como você inicia uma sessão", "Como disparar cada etapa" e "Estado do
+pipeline" em `ORQUESTRADOR.md` para a mecânica de leitura/escrita.
+
 ## Como usar
 
 **Inicie sempre pelo Orquestrador (Claude Code):**
@@ -106,6 +183,34 @@ O Orquestrador vai:
 2. Apresentar o menu de etapas
 3. Você marca quais quer ativar
 4. Ele dispara os agentes na ordem e traz os resultados
+
+## Convenção universal: idioma do código
+
+Independente do idioma da conversa com o Bruno (português), todo artefato de
+código produzido pelo pipeline é sempre em inglês: nomes de variáveis, funções,
+classes, arquivos e pastas; comentários no código; tabelas/colunas/schemas de
+banco de dados; chaves de configuração, rotas/endpoints e nomes de eventos;
+mensagens de commit e nomes de branch; nomes de teste (`describe`/`it`/`test`).
+
+Fica em português apenas: a comunicação com o Bruno (relatórios `[DEV]`,
+`[QA]`, etc.) e strings visíveis ao usuário final (UI, mensagens de erro
+exibidas) quando o produto for para público brasileiro — isso é decisão de
+produto/i18n, não convenção de código.
+
+Ao editar um arquivo legado que já está em português: mantém consistência
+local e sinaliza a inconsistência ao Bruno em vez de migrar em massa por
+conta própria (isso é refactor, fora do escopo da tarefa a menos que peçam).
+
+Esta regra está repetida de forma autocontida em cada persona que produz ou
+revisa código (`ARQUITETO.md`, `TL.md`, `DEV.md`, `QA.md`, `REVISOR.md`) porque
+cada subagente recebe apenas o conteúdo do próprio arquivo de persona, não este
+documento — ver "Como disparar cada etapa" em `ORQUESTRADOR.md`.
+
+Além disso, `/init-project` instala a skill `coding-standards`
+(`.claude/skills/coding-standards/`, fonte em `skills/coding-standards/SKILL.md`
+deste repo) — uma skill de verdade, auto-descoberta pelo Claude Code, que cobre
+o caso em que código é escrito fora do pipeline (sem `/orquestrador`). Ela é
+redundante de propósito com as regras acima, não uma substituição.
 
 ## Subagentes e escolha de modelo
 
