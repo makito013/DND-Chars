@@ -1,11 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import SpellModal from '../components/SpellModal.jsx';
 import SpellCatalogModal from '../components/SpellCatalogModal.jsx';
 import LevelUpWizard from '../components/LevelUpWizard.jsx';
 import Modal from '../components/Modal.jsx';
+import CastModal, { buildCastOptions, castBody } from '../components/CastModal.jsx';
 import NotesDrawer from '../components/NotesDrawer.jsx';
+import BeastPicker from '../components/BeastPicker.jsx';
+import EffectsDock from '../components/EffectsDock.jsx';
+import { formatCr } from '../components/BeastCard.jsx';
+import useConfirmTap from '../useConfirmTap.js';
 
 const sign = (v) => (v >= 0 ? `+${v}` : `${v}`);
 const LEVEL_LABEL = (l) => (l === 0 ? 'Truques' : `Nível ${l}`);
@@ -17,9 +22,14 @@ export default function Character() {
   const [err, setErr] = useState(null);
   const [spell, setSpell] = useState(null);          // detalhe de magia (leitura)
   const [swapSpell, setSwapSpell] = useState(null);  // magia sendo trocada (Bloco 4)
+  const [addingSpell, setAddingSpell] = useState(false); // catalogo aberto p/ adicionar magia nova (sem trocar)
   const [resource, setResource] = useState(null);    // recurso em detalhe (Bloco 6)
   const [notesOpen, setNotesOpen] = useState(false); // drawer de anotacoes (Bloco 7)
   const [showLevelup, setShowLevelup] = useState(false);
+  const [casting, setCasting] = useState(null);      // { spell } or { action } shown in CastModal
+  const [castBusy, setCastBusy] = useState(false);
+  const castLock = useRef(false);
+  const [picker, setPicker] = useState(null);        // BeastPicker config: { kind, title, actionLabel, beasts, ... }
 
   useEffect(() => {
     api.getCharacter(id).then(setChar).catch((e) => setErr(e.message));
@@ -27,6 +37,82 @@ export default function Character() {
 
   // wrapper: aplica resultado + captura erros de acao
   const act = (p) => p.then(setChar).catch((e) => setErr(e.message));
+
+  // Sends a cast request; the lock blocks double clicks before React re-renders.
+  async function runLocked(fn) {
+    if (castLock.current) return;
+    castLock.current = true;
+    setCastBusy(true);
+    try { await fn(); } finally { castLock.current = false; setCastBusy(false); }
+  }
+  async function doCast(body) {
+    await runLocked(() => act(api.cast(char.id, body)));
+    setCasting(null);
+  }
+
+  // One enabled option and no warning: cast right away, otherwise ask in the modal.
+  function startCast(subject) {
+    if (castLock.current) return;
+    const { options, warnings } = buildCastOptions(char, subject);
+    const enabled = options.filter((o) => o.enabled);
+    if (enabled.length === 1 && warnings.length === 0 && !(subject.spell && subject.spell.summon)) {
+      doCast(castBody(subject, enabled[0]));
+    } else {
+      setCasting(subject);
+    }
+  }
+
+  // Opens the beast list right away (loading) and fills it when the options arrive.
+  function openPicker(config, mode, cr) {
+    setPicker({ ...config, beasts: null });
+    api.getBeastOptions(char.id, mode, cr)
+      .then((beasts) => setPicker((p) => (p && p.kind === config.kind ? { ...p, beasts } : p)))
+      .catch((e) => { setPicker(null); setErr(e.message); });
+  }
+  function activeEffect(kind) {
+    const e = (char.effects || []).find((x) => x.kind === kind && x.beast);
+    return e ? e.beast.name : null;
+  }
+  function startWildShape() {
+    const current = activeEffect('wild_shape');
+    openPicker({ kind: 'wild_shape', title: 'Forma Selvagem', actionLabel: 'Virar',
+      notice: current ? `Virar outro bicho substitui ${current} e gasta mais 1 uso` : null }, 'wild_shape');
+  }
+  function startFamiliar() {
+    const current = activeEffect('familiar');
+    openPicker({ kind: 'familiar', title: 'Invocar familiar', actionLabel: 'Invocar', noAttack: true,
+      notice: current ? `Invocar outro substitui ${current}` : null }, 'familiar');
+  }
+  // Called by CastModal after choosing a Conjure Animals option.
+  function startSummon(cr, count, slotLevel, mode) {
+    const spellId = casting.spell.id;
+    setCasting(null);
+    openPicker({ kind: 'summon', title: `Invocar Animais: ${count} × ND ${formatCr(cr)}`, actionLabel: 'Invocar',
+      spellId, count, slotLevel, mode }, 'summon', cr);
+  }
+  async function pickBeast(beast) {
+    const p = picker;
+    let request;
+    if (p.kind === 'wild_shape') request = () => api.wildShape(char.id, beast.key);
+    else if (p.kind === 'familiar') request = () => api.summonFamiliar(char.id, beast.key);
+    else {
+      const body = { spellId: p.spellId, summon: { beastKey: beast.key, count: p.count } };
+      if (p.mode === 'slot') body.slotLevel = p.slotLevel; else body.mode = p.mode;
+      request = () => api.cast(char.id, body);
+    }
+    await runLocked(() => act(request()));
+    setPicker(null);
+  }
+  // "Já vi": the beast moves to the choosable part of the open list.
+  async function markSeen(beast) {
+    await runLocked(async () => {
+      try {
+        setChar(await api.markBeastSeen(char.id, beast.key));
+        setPicker((p) => (p && p.beasts
+          ? { ...p, beasts: p.beasts.map((b) => (b.key === beast.key ? { ...b, seen: true } : b)) } : p));
+      } catch (e) { setErr(e.message); }
+    });
+  }
 
   if (err && !char) return <div className="wrap"><div className="err-banner">Falha: {err}</div>
     <button className="btn" onClick={() => navigate('/')}>← Voltar</button></div>;
@@ -42,17 +128,16 @@ export default function Character() {
       <div className="topbar">
         <button className="back" onClick={() => navigate('/')}>←</button>
         <div className="htitle">
-          <h1>{char.icon} {char.name}{char.nickname && char.nickname !== char.name ? ` · ${char.nickname}` : ''}</h1>
-          <div className="sub">{char.race} · {char.klass} {char.subclass ? `(${char.subclass})` : ''} · Nível {char.level} · {char.xp} XP</div>
+          {char.icon} {char.nickname || char.name} · {char.race} · Nível {char.level}
         </div>
         <div className="rest-btns">
           {notesLore && (
             <button className="btn notebook" title="Anotações de sessão" aria-label="Anotações de sessão"
               onClick={() => setNotesOpen(true)}>📓</button>
           )}
-          <button className="btn short" onClick={() => act(api.shortRest(char.id))}>Desc. Curto</button>
-          <button className="btn long" onClick={() => act(api.longRest(char.id))}>Desc. Longo</button>
-          <button className="btn lvl" onClick={() => setShowLevelup(true)}>⬆ Nível</button>
+          <button className="btn short" title="Descanso Curto" onClick={() => act(api.shortRest(char.id))}>DC</button>
+          <button className="btn long" title="Descanso Longo" onClick={() => act(api.longRest(char.id))}>DL</button>
+          <button className="btn lvl" title="Subir de Nível" onClick={() => setShowLevelup(true)}>UP</button>
         </div>
       </div>
 
@@ -69,18 +154,29 @@ export default function Character() {
 
           {/* ----- coluna principal ----- */}
           <div className="grid">
-            <SpellsPanel char={char} act={act} openSpell={setSpell} onSwap={setSwapSpell} />
-            <ResourcesPanel char={char} act={act} openResource={setResource} />
+            <SpellsPanel char={char} act={act} runLocked={runLocked} castBusy={castBusy} onUse={startCast} openSpell={setSpell} onSwap={setSwapSpell} onAdd={() => setAddingSpell(true)} />
+            <ResourcesPanel char={char} act={act} openResource={setResource} castBusy={castBusy}
+              onWildShape={startWildShape} onFamiliar={startFamiliar} />
             <InventoryPanel char={char} act={act} />
             <CoinsPanel char={char} act={act} />
             <TraitsPanel char={char} />
-            {char.wildShapes.length > 0 && <WildShapesPanel char={char} />}
             <LorePanel char={char} act={act} />
           </div>
         </div>
         <p className="footer-note">Alterações são salvas automaticamente no servidor.</p>
       </div>
 
+      <EffectsDock char={char} act={act} />
+
+      {casting && (
+        <CastModal char={char} spell={casting.spell} action={casting.action}
+          onCast={doCast} onClose={() => setCasting(null)} onPickBeasts={startSummon} />
+      )}
+      {picker && (
+        <BeastPicker title={picker.title} beasts={picker.beasts} actionLabel={picker.actionLabel}
+          notice={picker.notice} noAttack={picker.noAttack} busy={castBusy}
+          onPick={pickBeast} onMarkSeen={markSeen} onClose={() => setPicker(null)} />
+      )}
       {spell && <SpellModal spell={spell} onClose={() => setSpell(null)} />}
       {resource && <ResourceModal resource={resource} onClose={() => setResource(null)} />}
       {swapSpell && (
@@ -93,6 +189,19 @@ export default function Character() {
           onPick={(picked) => {
             act(api.swapSpell(char.id, swapSpell.id, picked.id));
             setSwapSpell(null);
+          }}
+        />
+      )}
+      {addingSpell && (
+        <SpellCatalogModal
+          klass={char.klass}
+          maxLevel={maxSpellLevel}
+          excludeNames={char.spells.map((s) => s.name)}
+          title="Adicionar magia nova"
+          onClose={() => setAddingSpell(false)}
+          onPick={(picked) => {
+            act(api.addSpell(char.id, picked.id));
+            setAddingSpell(false);
           }}
         />
       )}
@@ -279,7 +388,20 @@ function SavesSkillsPanel({ char }) {
 }
 
 // ---------------------------------------------------------------------------
-function SpellsPanel({ char, act, openSpell, onSwap }) {
+// Ending concentration is one tap, unless a summon is tied to it (that loses the creatures' HP): then it needs a second tap.
+function ConcChip({ char, act, runLocked, castBusy }) {
+  const tiedSummon = (char.effects || []).some((e) => e.tiedToConcentration);
+  const end = () => runLocked(() => act(api.endEffect(char.id, char.concentration.id)));
+  const confirm = useConfirmTap(end);
+  const armed = tiedSummon && confirm.armed;
+  return (
+    <button className="conc-chip" disabled={castBusy} onClick={tiedSummon ? confirm.tap : end}>
+      {armed ? 'Tocar de novo para encerrar' : `Concentrado em ${char.concentration.source} ✕`}
+    </button>
+  );
+}
+
+function SpellsPanel({ char, act, runLocked, castBusy, onUse, openSpell, onSwap, onAdd }) {
   if (char.spells.length === 0 && char.spellSlots.length === 0) return null;
   const byLevel = {};
   char.spells.forEach((s) => { (byLevel[s.level] = byLevel[s.level] || []).push(s); });
@@ -287,7 +409,12 @@ function SpellsPanel({ char, act, openSpell, onSwap }) {
 
   return (
     <div className="panel">
-      <h3>Conjuração <span className="tagline">{char.spell_ability} · CD {char.spell_dc} · Atq {sign(char.spell_attack)}</span></h3>
+      <h3>
+        <span>Conjuração <span className="tagline">{char.spell_ability} · CD {char.spell_dc} · Atq {sign(char.spell_attack)}</span>
+          {char.concentration && <ConcChip char={char} act={act} runLocked={runLocked} castBusy={castBusy} />}
+        </span>
+        <button className="btn ghost sm" onClick={onAdd}>+ Adicionar magia</button>
+      </h3>
       <div className="body">
         {char.spellSlots.length > 0 && (
           <div style={{ marginBottom: 12 }}>
@@ -325,6 +452,9 @@ function SpellsPanel({ char, act, openSpell, onSwap }) {
                   <span className="sub">{s.school}{s.casting_time ? ` · ${s.casting_time}` : ''}</span>
                 </div>
                 <button className="spell-open" onClick={() => openSpell(s)} aria-label="Detalhes">ⓘ</button>
+                {s.level >= 1 && buildCastOptions(char, { spell: s }).options.length > 0 && (
+                  <button className="btn accent sm" disabled={castBusy} onClick={() => onUse({ spell: s })}>Usar</button>
+                )}
                 {/* magias sempre preparadas (juramento/talento) ficam fora da troca */}
                 {!s.always_prepared && (
                   <button className="btn ghost sm" onClick={() => onSwap(s)}>Trocar</button>
@@ -333,21 +463,36 @@ function SpellsPanel({ char, act, openSpell, onSwap }) {
             ))}
           </div>
         ))}
+
+        {(char.slotActions || []).length > 0 && (
+          <div>
+            <div className="level-head">Recursos que gastam espaço</div>
+            {char.slotActions.map((a) => (
+              <div className="spell-row" key={a.key}>
+                <div className="name"><b>{a.name}</b></div>
+                {a.upcast.length > 0 && (
+                  <button className="btn accent sm" disabled={castBusy} onClick={() => onUse({ action: a })}>Usar</button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-function ResourcesPanel({ char, act, openResource }) {
+function ResourcesPanel({ char, act, openResource, castBusy, onWildShape, onFamiliar }) {
   if (char.resources.length === 0) return null;
+  const hasFamiliar = char.traits.some((t) => t.name.startsWith('Companheiro Selvagem'));
   const RECHARGE = { short: 'desc. curto', long: 'desc. longo', both: 'curto/longo' };
   return (
     <div className="panel">
       <h3>Recursos de Classe <span className="tagline">toque no nome p/ descrição</span></h3>
       <div className="body">
         {char.resources.map((r) => (
-          <div className="res" key={r.id}>
+          <div className={`res ${r.name === 'Forma Selvagem' ? 'with-actions' : ''}`} key={r.id}>
             {/* Bloco 6: toque no nome abre a descricao completa (igual as magias) */}
             <button className="info res-open" onClick={() => openResource(r)}>
               <b>{r.name} <span className="info-mark">ⓘ</span></b> <span className="dim" style={{ fontSize: '.7rem' }}>({RECHARGE[r.recharge]})</span>
@@ -357,6 +502,14 @@ function ResourcesPanel({ char, act, openResource }) {
               <span className="count">{r.current}/{r.max} {r.unit || ''}</span>
               <button onClick={() => act(api.setResource(char.id, r.id, r.current + 1))} disabled={r.current >= r.max}>+</button>
             </div>
+            {r.name === 'Forma Selvagem' && (
+              <div className="res-actions">
+                <button className="btn accent sm" disabled={castBusy || r.current === 0} onClick={onWildShape}>Virar</button>
+                {hasFamiliar && (
+                  <button className="btn ghost sm" disabled={castBusy || r.current === 0} onClick={onFamiliar}>Familiar</button>
+                )}
+              </div>
+            )}
           </div>
         ))}
       </div>
@@ -367,36 +520,69 @@ function ResourcesPanel({ char, act, openResource }) {
 // ---------------------------------------------------------------------------
 function InventoryPanel({ char, act }) {
   const [form, setForm] = useState({ name: '', category: '', stats: '', description: '' });
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState(null);
   const canAdd = form.name.trim().length > 0;
   function add() {
     if (!canAdd) return;
     act(api.addItem(char.id, form));
     setForm({ name: '', category: '', stats: '', description: '' });
   }
+  function startEdit(it) {
+    setEditingId(it.id);
+    setEditForm({ name: it.name, category: it.category || '', stats: it.stats || '', description: it.description || '' });
+  }
+  function cancelEdit() {
+    setEditingId(null);
+    setEditForm(null);
+  }
+  function saveEdit(itemId) {
+    if (!editForm.name.trim()) return;
+    act(api.updateItem(char.id, itemId, editForm));
+    cancelEdit();
+  }
   return (
     <div className="panel">
       <h3>Inventário</h3>
       <div className="body">
         {char.items.map((it) => (
-          <div className="item-row" key={it.id}>
-            <div className="info">
-              <b>{it.name}</b>
-              {it.stats ? <span className="dim" style={{ fontSize: '.78rem' }}> — {it.stats}</span> : null}
-              {it.category ? <div className="d">{it.category}</div> : null}
-              {it.description ? <div className="d">{it.description}</div> : null}
-            </div>
-            {/* Bloco 1: quantidade com −/+ (só envia { quantity }, nao sobrescreve os outros campos) */}
-            <div className="item-actions">
-              <div className="stepper qty">
-                <button onClick={() => act(api.updateItem(char.id, it.id, { quantity: it.quantity - 1 }))}
-                  disabled={it.quantity <= 1} aria-label="Diminuir quantidade">−</button>
-                <span className="count">{it.quantity}</span>
-                <button onClick={() => act(api.updateItem(char.id, it.id, { quantity: it.quantity + 1 }))}
-                  aria-label="Aumentar quantidade">+</button>
+          editingId === it.id ? (
+            <div className="item-row edit" key={it.id}>
+              <div className="add-item cols" style={{ flex: 1, marginTop: 0, paddingTop: 0, borderTop: 'none' }}>
+                <input placeholder="Nome do item*" value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} />
+                <input placeholder="Categoria" value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} />
+                <input placeholder="Dano / Defesa" value={editForm.stats} onChange={(e) => setEditForm({ ...editForm, stats: e.target.value })} />
+                <input placeholder="Descrição" value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} />
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button className="btn accent sm" onClick={() => saveEdit(it.id)} disabled={!editForm.name.trim()}>Salvar</button>
+                  <button className="btn ghost sm" onClick={cancelEdit}>Cancelar</button>
+                </div>
               </div>
-              <button className="btn ghost danger" onClick={() => act(api.deleteItem(char.id, it.id))}>Remover</button>
             </div>
-          </div>
+          ) : (
+            <div className="item-row" key={it.id}>
+              <div className="info">
+                <b>{it.name}</b>
+                {it.stats ? <span className="dim" style={{ fontSize: '.78rem' }}> — {it.stats}</span> : null}
+                {it.category ? <div className="d">{it.category}</div> : null}
+                {it.description ? <div className="d">{it.description}</div> : null}
+              </div>
+              {/* Bloco 1: quantidade com −/+ (só envia { quantity }, nao sobrescreve os outros campos) */}
+              <div className="item-actions">
+                <div className="stepper qty">
+                  <button onClick={() => act(api.updateItem(char.id, it.id, { quantity: it.quantity - 1 }))}
+                    disabled={it.quantity <= 1} aria-label="Diminuir quantidade">−</button>
+                  <span className="count">{it.quantity}</span>
+                  <button onClick={() => act(api.updateItem(char.id, it.id, { quantity: it.quantity + 1 }))}
+                    aria-label="Aumentar quantidade">+</button>
+                </div>
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <button className="btn ghost sm" onClick={() => startEdit(it)} title="Editar item" aria-label="Editar item">✎</button>
+                  <button className="btn ghost danger sm" onClick={() => act(api.deleteItem(char.id, it.id))}>Remover</button>
+                </div>
+              </div>
+            </div>
+          )
         ))}
         <div className="add-item cols">
           <input placeholder="Nome do item*" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -456,20 +642,21 @@ function TraitsPanel({ char }) {
   );
 }
 
-function WildShapesPanel({ char }) {
+const ALIGNMENTS = [
+  'Leal e Bom', 'Neutro e Bom', 'Caótico e Bom',
+  'Leal e Neutro', 'Neutro', 'Caótico e Neutro',
+  'Leal e Mau', 'Neutro e Mau', 'Caótico e Mau',
+];
+
+function AlignmentField({ charId, value, act }) {
+  const options = !value || ALIGNMENTS.includes(value) ? ALIGNMENTS : [value, ...ALIGNMENTS];
   return (
-    <div className="panel">
-      <h3>Formas Selvagens (referência)</h3>
-      <div className="body">
-        {char.wildShapes.map((w) => (
-          <div className="item-row" key={w.id}>
-            <div className="info">
-              <b>{w.name}</b> <span className="dim" style={{ fontSize: '.78rem' }}>PV {w.hp} · CA {w.ac} · {w.speed}</span>
-              <div className="d">{w.notes}</div>
-            </div>
-          </div>
-        ))}
-      </div>
+    <div className="lore-field">
+      <label>Alinhamento</label>
+      <select value={value || ''} onChange={(e) => act(api.setAlignment(charId, e.target.value))}>
+        {!value && <option value="">Selecione...</option>}
+        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
     </div>
   );
 }
@@ -483,6 +670,7 @@ function LorePanel({ char, act }) {
     <div className="panel">
       <h3>Lore</h3>
       <div className="body">
+        <AlignmentField charId={char.id} value={char.alignment} act={act} />
         {fields.map((l) => <LoreField key={l.id} charId={char.id} lore={l} act={act} />)}
       </div>
     </div>

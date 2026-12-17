@@ -10,6 +10,7 @@
     "start": "node --experimental-sqlite server/server.js",
     "dev:server": "node --experimental-sqlite --watch server/server.js",
     "dev:client": "npm run dev --prefix client",
+    "test": "node --experimental-sqlite --no-warnings --test \"server/test/**/*.test.js\"",
     "setup": "npm run install-all && npm run seed && npm run build"
   }
 }

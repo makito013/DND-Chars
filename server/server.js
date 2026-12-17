@@ -6,6 +6,9 @@ const os = require('os');
 const express = require('express');
 const { db, initSchema, transaction } = require('./db');
 const { listCharacters, getCharacter, getGuideMeta } = require('./repo');
+const { describeLevels } = require('./rules/upcast');
+
+const MAX_SPELL_LEVEL = 9;
 
 initSchema();
 
@@ -32,6 +35,14 @@ const clampInt = (v, def = 0) => {
 // ---- Personagens ---------------------------------------------------------
 api.get('/characters', (req, res) => res.json(listCharacters()));
 api.get('/characters/:id', (req, res) => sendChar(res, +req.params.id));
+
+api.patch('/characters/:id/alignment', (req, res) => {
+  const id = +req.params.id;
+  if (!ensureChar(id, res)) return;
+  const alignment = String(req.body.alignment ?? '').trim();
+  db.prepare('UPDATE characters SET alignment=? WHERE id=?').run(alignment, id);
+  sendChar(res, id);
+});
 
 // PV (atual / max / temporario) - aceita subconjunto
 api.patch('/characters/:id/hp', (req, res) => {
@@ -130,7 +141,11 @@ api.get('/spell-catalog', (req, res) => {
   let rows;
   if (klass) rows = db.prepare('SELECT * FROM spell_catalog WHERE klass=? ORDER BY level, name').all(String(klass));
   else rows = db.prepare('SELECT * FROM spell_catalog ORDER BY klass, level, name').all();
-  rows.forEach((s) => { s.concentration = !!s.concentration; s.ritual = !!s.ritual; });
+  rows.forEach((s) => {
+    s.concentration = !!s.concentration;
+    s.ritual = !!s.ritual;
+    if (s.level >= 1) s.upcast = describeLevels(s.name, s.level, MAX_SPELL_LEVEL);
+  });
   res.json(rows);
 });
 
@@ -172,6 +187,40 @@ api.post('/characters/:id/spells/swap', (req, res) => {
     WHERE id=?`)
     .run(cat.name, cat.level, cat.school, cat.casting_time, cat.range, cat.components, cat.duration,
       cat.concentration ? 1 : 0, cat.ritual ? 1 : 0, cat.save_dc, cat.description, old.id);
+  sendChar(res, id);
+});
+
+// Adiciona uma magia nova do catalogo sem remover nenhuma existente — para os
+// casos em que a capacidade de magias preparadas aumentou (ex: level-up) sem
+// que o guia tenha oferecido um passo de escolha, ou o jogador simplesmente
+// quer ficha e catalogo sincronizados a qualquer momento (nao ha limite
+// travado de "magias preparadas", ver CONTEXTO.md).
+api.post('/characters/:id/spells', (req, res) => {
+  const id = +req.params.id;
+  if (!ensureChar(id, res)) return;
+  const catalogSpellId = +req.body.catalogSpellId;
+
+  const cat = db.prepare('SELECT * FROM spell_catalog WHERE id=?').get(catalogSpellId);
+  if (!cat) return res.status(404).json({ error: 'Magia do catalogo nao encontrada' });
+
+  const ch = db.prepare('SELECT klass FROM characters WHERE id=?').get(id);
+  if (cat.klass !== ch.klass) return res.status(409).json({ error: 'Magia do catalogo nao pertence a classe do personagem.' });
+
+  const maxRow = db.prepare('SELECT COALESCE(MAX(level),0) m FROM spell_slots WHERE character_id=? AND total>0').get(id);
+  const maxLevel = maxRow.m || 0;
+  if (cat.level > 0 && cat.level > maxLevel) {
+    return res.status(409).json({ error: `Magia de nivel ${cat.level} ainda nao acessivel (maximo liberado: ${maxLevel}).` });
+  }
+
+  const dup = db.prepare('SELECT id FROM spells WHERE character_id=? AND name=?').get(id, cat.name);
+  if (dup) return res.status(409).json({ error: `${cat.name} ja esta na lista.` });
+
+  const maxSort = db.prepare('SELECT COALESCE(MAX(sort_order),0) s FROM spells WHERE character_id=?').get(id).s;
+  db.prepare(`INSERT INTO spells
+      (character_id,name,level,school,casting_time,range,components,duration,concentration,ritual,save_dc,description,known,prepared,always_prepared,sort_order)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,1,0,?)`)
+    .run(id, cat.name, cat.level, cat.school, cat.casting_time, cat.range, cat.components, cat.duration,
+      cat.concentration ? 1 : 0, cat.ritual ? 1 : 0, cat.save_dc, cat.description, maxSort + 1);
   sendChar(res, id);
 });
 
@@ -220,6 +269,7 @@ api.post('/characters/:id/rest/long', (req, res) => {
     db.prepare('UPDATE characters SET hp_current=hp_max, hp_temp=0, hit_dice_used=?, death_success=0, death_fail=0 WHERE id=?').run(newUsed, id);
     db.prepare('UPDATE spell_slots SET used=0 WHERE character_id=?').run(id);          // todos os slots
     db.prepare("UPDATE resources SET current=max WHERE character_id=?").run(id);        // todos os recursos (curto/longo/ambos)
+    db.prepare('DELETE FROM active_effects WHERE character_id=?').run(id);              // concentracao, formas, invocacoes
   });
   sendChar(res, id);
 });
@@ -283,8 +333,20 @@ api.post('/characters/:id/levelup', (req, res) => {
     let hpMax = c.hp_max;
     if (body.hp_max != null) hpMax = Math.max(c.hp_max, clampInt(body.hp_max, c.hp_max));
     else if (body.hp_gain != null) hpMax = c.hp_max + Math.max(0, clampInt(body.hp_gain, 0));
-    db.prepare('UPDATE characters SET level=?, prof_bonus=?, hp_max=?, hp_current=? WHERE id=?')
-      .run(target, prof, hpMax, hpMax, id);
+    db.prepare('UPDATE characters SET level=?, prof_bonus=?, hp_max=?, hp_current=?, hit_dice_total=? WHERE id=?')
+      .run(target, prof, hpMax, hpMax, target, id);
+
+    // O bonus de proficiencia vem do nivel, entao cascateia em tudo que soma ele:
+    // salvaguardas/pericias proficientes, CD e ataque de magia e passivos proficientes.
+    const profDelta = prof - c.prof_bonus;
+    if (profDelta !== 0) {
+      db.prepare('UPDATE saves SET value=value+? WHERE character_id=? AND proficient=1').run(profDelta, id);
+      db.prepare('UPDATE skills SET value=value+? WHERE character_id=? AND proficient=1').run(profDelta, id);
+      db.prepare('UPDATE characters SET spell_dc=spell_dc+?, spell_attack=spell_attack+? WHERE id=?').run(profDelta, profDelta, id);
+      const profSkill = (name) => !!db.prepare('SELECT 1 FROM skills WHERE character_id=? AND name=? AND proficient=1').get(id, name);
+      if (profSkill('Percepcao')) db.prepare('UPDATE characters SET passive_perception=passive_perception+? WHERE id=?').run(profDelta, id);
+      if (profSkill('Investigacao')) db.prepare('UPDATE characters SET passive_investigation=passive_investigation+? WHERE id=?').run(profDelta, id);
+    }
 
     // Novos totais de espacos de magia (array [{level,total}])
     if (Array.isArray(body.slots)) {
@@ -336,10 +398,38 @@ api.post('/characters/:id/levelup', (req, res) => {
         db.prepare('UPDATE lore SET content=? WHERE id=?').run(content, note.id);
       }
     }
+
+    // Talento escolhido (distinto de ASI puro): alem da nota de auditoria acima,
+    // vira uma entrada em Tracos & Caracteristicas (categoria feat) para nao
+    // ficar so enterrado no texto livre das anotacoes.
+    if (body.feat && body.feat.name) {
+      const already = db.prepare("SELECT id FROM traits WHERE character_id=? AND category='feat' AND name=?").get(id, body.feat.name);
+      if (!already) {
+        const maxSort = db.prepare('SELECT COALESCE(MAX(sort_order),0) s FROM traits WHERE character_id=?').get(id).s;
+        db.prepare("INSERT INTO traits (character_id,category,name,description,sort_order) VALUES (?,'feat',?,?,?)")
+          .run(id, body.feat.name, body.feat.description || null, maxSort + 1);
+      }
+    }
+
+    // Caracteristicas de classe/subclasse ganhas no nivel (campo `trait` dos passos
+    // do guia, ex.: Ataque Extra): viram entrada em Tracos & Caracteristicas.
+    if (Array.isArray(body.traits)) {
+      const allowed = ['race', 'class', 'subclass', 'feat', 'homebrew'];
+      for (const t of body.traits) {
+        if (!t || !t.name) continue;
+        const already = db.prepare('SELECT id FROM traits WHERE character_id=? AND name=?').get(id, t.name);
+        if (already) continue;
+        const category = allowed.includes(t.category) ? t.category : 'class';
+        const maxSort = db.prepare('SELECT COALESCE(MAX(sort_order),0) s FROM traits WHERE character_id=?').get(id).s;
+        db.prepare('INSERT INTO traits (character_id,category,name,description,sort_order) VALUES (?,?,?,?,?)')
+          .run(id, category, t.name, t.description || null, maxSort + 1);
+      }
+    }
   });
   sendChar(res, id);
 });
 
+require('./effects')(api, { sendChar, ensureChar, clampInt });
 app.use('/api', api);
 
 // ---- Frontend (build) ----------------------------------------------------
@@ -365,18 +455,22 @@ app.use((err, req, res, next) => {
 // ---- Listen 0.0.0.0 ------------------------------------------------------
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
-app.listen(PORT, HOST, () => {
-  const nets = os.networkInterfaces();
-  const ips = [];
-  for (const name of Object.keys(nets)) {
-    for (const net of nets[name]) {
-      if (net.family === 'IPv4' && !net.internal) ips.push(net.address);
+if (require.main === module) {
+  app.listen(PORT, HOST, () => {
+    const nets = os.networkInterfaces();
+    const ips = [];
+    for (const name of Object.keys(nets)) {
+      for (const net of nets[name]) {
+        if (net.family === 'IPv4' && !net.internal) ips.push(net.address);
+      }
     }
-  }
-  console.log(`\n  D&D Compact rodando em http://localhost:${PORT}`);
-  if (ips.length) {
-    console.log('  Acesse de outro dispositivo na mesma rede (tablet):');
-    ips.forEach((ip) => console.log(`    http://${ip}:${PORT}`));
-  }
-  console.log('');
-});
+    console.log(`\n  D&D Compact rodando em http://localhost:${PORT}`);
+    if (ips.length) {
+      console.log('  Acesse de outro dispositivo na mesma rede (tablet):');
+      ips.forEach((ip) => console.log(`    http://${ip}:${PORT}`));
+    }
+    console.log('');
+  });
+}
+
+module.exports = { app };
